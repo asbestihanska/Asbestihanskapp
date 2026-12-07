@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f3a5f">
+<title>Kartoitus</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#1b2430;--mut:#5d6b7c;--line:#dde3ea;--pri:#1f3a5f;--acc:#e8a33d;--red:#c0392b;--grn:#2e7d4f;--org:#d9822b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top))}
+header h1{font-size:18px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{background:transparent;color:#fff;border:0;font-size:22px;padding:4px 8px}
+main{padding:12px;padding-bottom:110px;max-width:760px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.mut{color:var(--mut);font-size:14px}
+.list .card{cursor:pointer}
+.ttl{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button,.btn{font:inherit;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:10px 14px;min-height:44px}
+.pri{background:var(--pri);color:#fff;border-color:var(--pri)}
+.dng{color:var(--red);border-color:#e8c3bf}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:6;display:flex;gap:10px}
+.fab button{border-radius:28px;padding:14px 20px;font-weight:600;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1}
+.tabs .on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.grid .ph{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#ccd}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .cap{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border-radius:20px;padding:8px 12px;min-height:40px;font-size:15px}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#1b1b1b;font-weight:600}
+.mat{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mat button{text-align:left;font-size:14px;line-height:1.2;padding:8px 10px}
+.mat button.on{background:var(--acc);border-color:var(--acc);font-weight:600}
+.mat small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.grp{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 6px}
+label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
+input,textarea,select{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:70px}
+.qty{display:flex;gap:6px}
+.qty input{font-size:22px;text-align:right}
+.qty .chip{min-width:56px}
+.badge{display:inline-block;font-size:12px;border-radius:10px;padding:2px 8px;font-weight:600;color:#fff;background:var(--mut)}
+.b-purku{background:#6b5b95}.b-todettu{background:var(--red)}.b-epaily{background:var(--org)}.b-nayte{background:#3a6ea5}.b-ei{background:var(--grn)}
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+.sheet>div{background:var(--bg);width:100%;max-height:94vh;overflow:auto;border-radius:16px 16px 0 0;padding:14px;padding-bottom:calc(20px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+.sheet h2{margin:0 0 6px;font-size:19px}
+.btns{display:flex;gap:8px;margin-top:16px}
+.btns button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{text-align:right;white-space:nowrap}
+.viewer{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}
+.viewer img{flex:1;min-height:0;object-fit:contain;width:100%}
+.viewer .bar{display:flex;gap:6px;padding:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom));background:#111}
+.viewer .bar button{flex:1;background:#222;color:#fff;border-color:#333}
+.viewer input{background:#222;color:#fff;border-color:#333;margin:8px;width:auto}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:#222;color:#fff;padding:10px 16px;border-radius:20px;z-index:40;font-size:14px}
+.fnd .row{align-items:flex-start}
+.qtyv{font-size:18px;font-weight:700;white-space:nowrap}
+.thumbs{display:flex;gap:4px;margin-top:6px;overflow-x:auto}
+.thumbs img{width:54px;height:54px;object-fit:cover;border-radius:6px;flex:none}
+.thumbs img.on{outline:3px solid var(--acc)}
+</style>
+</head>
+<body>
+<header><button id="back" aria-label="Takaisin" style="visibility:hidden">←</button><h1 id="title">Kartoitus</h1><button id="menu" aria-label="Valikko">⋮</button></header>
+<main id="app"></main>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<input type="file" id="gal" accept="image/*" multiple hidden>
+<script>
+'use strict';
+/* ====== Esiasetukset (oletuksia, muokattavissa asetuksista) ====== */
+const DEFAULT_MATERIALS = [
+ {g:'Lattiat', items:[
+  {n:'Vinyylilaatta', u:'m²', a:'asbesti'},
+  {n:'Muovimatto (vinyyli/kumi)', u:'m²', a:'asbesti'},
+  {n:'Matonliima', u:'m²', a:'asbesti, PAH'},
+  {n:'Lattiatasoite', u:'m²', a:'asbesti'},
+  {n:'Laattojen kiinnityslaasti', u:'m²', a:'asbesti'},
+  {n:'Bitumisively / kosteussulku', u:'m²', a:'PAH, asbesti'},
+ ]},
+ {g:'Seinät ja katot', items:[
+  {n:'Seinätasoite', u:'m²', a:'asbesti'},
+  {n:'Kattotasoite / ruiskutasoite', u:'m²', a:'asbesti'},
+  {n:'Kuitusementtilevy', u:'m²', a:'asbesti'},
+  {n:'Kaakelin liima', u:'m²', a:'asbesti'},
+  {n:'Kaakelin saumalaasti', u:'m²', a:'asbesti'},
+  {n:'Rappaus / laasti', u:'m²', a:'asbesti'},
+  {n:'Maali (lyijy/PCB)', u:'m²', a:'lyijy, PCB'},
+ ]},
+ {g:'Putket ja IV', items:[
+  {n:'Putkieriste (kipsi/massa)', u:'jm', a:'asbesti'},
+  {n:'Putkieristeen mutka/haara', u:'kpl', a:'asbesti'},
+  {n:'Kuitusementtiputki', u:'jm', a:'asbesti'},
+  {n:'IV-kanavan tiiviste/liitos', u:'kpl', a:'asbesti'},
+  {n:'IV-kanavan eriste', u:'jm', a:'asbesti'},
+  {n:'Laippatiiviste', u:'kpl', a:'asbesti'},
+ ]},
+ {g:'Saumat, ikkunat, ovet', items:[
+  {n:'PCB-saumamassa', u:'jm', a:'PCB, asbesti'},
+  {n:'Elementtisauma', u:'jm', a:'PCB, asbesti'},
+  {n:'Ikkunakitti', u:'jm', a:'asbesti, PCB, lyijy'},
+  {n:'Ikkunan saumamassa', u:'jm', a:'PCB, asbesti'},
+  {n:'Palo-ovi (eriste)', u:'kpl', a:'asbesti'},
+ ]},
+ {g:'Muut', items:[
+  {n:'Vesikate / huopa', u:'m²', a:'PAH, asbesti'},
+  {n:'Kreosootti (puu)', u:'m²', a:'PAH'},
+  {n:'Palosuojaus / ruiskueriste', u:'m²', a:'asbesti'},
+  {n:'Tulisija / hormin eriste', u:'kpl', a:'asbesti'},
+  {n:'Sähkötaulun levy', u:'kpl', a:'asbesti'},
+  {n:'Muu materiaali', u:'kpl', a:''},
+ ]},
+];
+const PARTS = ['Lattia','Seinä','Katto','Putket','IV','Ikkuna','Ovi','Julkisivu','Vesikatto','Alapohja','Yläpohja','Muu'];
+const UNITS = ['m²','jm','kpl','m³','t','kg'];
+/* Purkukartoitus: purkumateriaalit ja käsittely (oletuksia, muokattavissa) */
+const DEFAULT_DEMO = [
+ {g:'Rakennusmateriaalit', items:[
+  {n:'Betoni', u:'t', a:'kierrätys'},{n:'Teräsbetoni', u:'t', a:'kierrätys'},{n:'Tiili / kahi', u:'t', a:'kierrätys'},
+  {n:'Kevytbetoni / kevytsora', u:'m³', a:''},{n:'Puu, käsittelemätön', u:'m³', a:'uudelleenkäyttö'},{n:'Puu, käsitelty / maalattu', u:'m³', a:'energiahyöty'},
+  {n:'Kipsilevy', u:'m²', a:'kierrätys'},{n:'Mineraalivilla', u:'m³', a:''},{n:'EPS / XPS / PUR-eriste', u:'m³', a:''},
+  {n:'Lasi', u:'m²', a:'kierrätys'},{n:'Keraamiset laatat', u:'m²', a:''},{n:'Bitumikermi (puhdas)', u:'m²', a:''},
+  {n:'Muovit / muovimatot', u:'m²', a:''},{n:'Maa-aines', u:'t', a:''},
+ ]},
+ {g:'Metallit', items:[
+  {n:'Teräs / rauta', u:'t', a:'kierrätys'},{n:'Kupari', u:'kg', a:'kierrätys'},{n:'Alumiini', u:'kg', a:'kierrätys'},{n:'Peltikate', u:'m²', a:'kierrätys'},
+ ]},
+ {g:'Rakennusosat ja kalusteet', items:[
+  {n:'Ikkuna', u:'kpl', a:''},{n:'Ovi', u:'kpl', a:'uudelleenkäyttö'},{n:'Kiintokaluste', u:'kpl', a:''},{n:'Saniteettikaluste', u:'kpl', a:''},
+  {n:'Radiaattori', u:'kpl', a:'uudelleenkäyttö'},{n:'Takka / tulisija', u:'kpl', a:''},
+ ]},
+ {g:'Erityisjätteet', items:[
+  {n:'SER (sähkö- ja elektroniikka)', u:'kpl', a:''},{n:'Kylmälaite (F-kaasut)', u:'kpl', a:''},{n:'Loisteputki / elohopea', u:'kpl', a:''},
+  {n:'Öljysäiliö', u:'kpl', a:''},{n:'Palovaroitin / akut', u:'kpl', a:''},{n:'Painekyllästetty puu', u:'m³', a:''},
+ ]},
+];
+const TREAT=['Uudelleenkäyttö','Kierrätys','Energiahyöty','Loppusijoitus','Vaarallinen jäte'];
+const KINDS=[{k:'haitta',n:'Asbesti- ja haitta-aine'},{k:'purku',n:'Purkukartoitus'}];
+const pkinds=p=>p&&p.kinds&&p.kinds.length?p.kinds:['haitta'];
+const STATES = [
+ {k:'epaily', n:'Epäily'},
+ {k:'nayte', n:'Näyte otettu'},
+ {k:'todettu', n:'Todettu'},
+ {k:'ei', n:'Ei haitta-ainetta'},
+];
+const badge=f=>f.kind==='purku'?`<span class="badge b-purku">${esc(f.treat||'Purkumateriaali')}</span>`:`<span class="badge b-${f.state}">${stateName(f.state)}</span>`;
+const stateName = k => (STATES.find(s=>s.k===k)||{n:'–'}).n;
+
+/* ====== Tietokanta (IndexedDB) ====== */
+let db;
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open('kartoitus',1);
+ r.onupgradeneeded=()=>{const d=r.result;
+  d.createObjectStore('projects',{keyPath:'id'});
+  for(const s of ['rooms','photos','findings']){const os=d.createObjectStore(s,{keyPath:'id'});os.createIndex('projectId','projectId');if(s!=='rooms')os.createIndex('roomId','roomId');}
+ };
+ r.onsuccess=()=>{db=r.result;res()};r.onerror=()=>rej(r.error);});}
+function tx(store,mode='readonly'){return db.transaction(store,mode).objectStore(store)}
+const P = r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const put=(s,o)=>P(tx(s,'readwrite').put(o));
+const get=(s,id)=>P(tx(s).get(id));
+const del=(s,id)=>P(tx(s,'readwrite').delete(id));
+const all=s=>P(tx(s).getAll());
+const by=(s,idx,v)=>P(tx(s).index(idx).getAll(v));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ====== Asetukset ====== */
+function loadMaterials(){try{const m=JSON.parse(localStorage.getItem('materials'));if(Array.isArray(m)&&m.length)return m}catch(e){}return DEFAULT_MATERIALS}
+function saveMaterials(m){localStorage.setItem('materials',JSON.stringify(m))}
+let MATERIALS=loadMaterials();
+let DEMO=(()=>{try{const m=JSON.parse(localStorage.getItem('demoMaterials'));if(Array.isArray(m)&&m.length)return m}catch(e){}return DEFAULT_DEMO})();
+
+/* ====== Apurit ====== */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('fi-FI');
+const today=()=>new Date().toISOString().slice(0,10);
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+const urls=new Set();
+function blobUrl(b){const u=URL.createObjectURL(b);urls.add(u);return u}
+function freeUrls(){urls.forEach(u=>URL.revokeObjectURL(u));urls.clear()}
+function setHeader(t,backTo){$('#title').textContent=t;const b=$('#back');b.style.visibility=backTo?'visible':'hidden';b.onclick=()=>{location.hash=backTo}}
+function sheet(html){const s=document.createElement('div');s.className='sheet';s.innerHTML='<div>'+html+'</div>';s.addEventListener('click',e=>{if(e.target===s)s.remove()});document.body.appendChild(s);return s}
+function confirmSheet(msg,okText='Poista'){return new Promise(res=>{const s=sheet(`<h2>${esc(msg)}</h2><div class="btns"><button data-x>Peruuta</button><button class="pri" data-ok style="background:var(--red);border-color:var(--red)">${esc(okText)}</button></div>`);s.querySelector('[data-x]').onclick=()=>{s.remove();res(false)};s.querySelector('[data-ok]').onclick=()=>{s.remove();res(true)}})}
+function promptSheet(title,fields){return new Promise(res=>{
+ const s=sheet(`<h2>${esc(title)}</h2>`+fields.map((f,i)=>`<label>${esc(f.label)}</label><input data-i="${i}" value="${esc(f.value||'')}" ${f.type?`type="${f.type}"`:''} placeholder="${esc(f.ph||'')}">`).join('')+`<div class="btns"><button data-x>Peruuta</button><button class="pri" data-ok>Tallenna</button></div>`);
+ const ins=[...s.querySelectorAll('input')];setTimeout(()=>ins[0]&&ins[0].focus(),50);
+ s.querySelector('[data-x]').onclick=()=>{s.remove();res(null)};
+ s.querySelector('[data-ok]').onclick=()=>{s.remove();res(ins.map(i=>i.value.trim()))};
+ ins.forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')s.querySelector('[data-ok]').click()}));
+})}
+
+/* Kuvan pienennys */
+async function shrink(file,max,q){
+ let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=URL.createObjectURL(file)})}
+ const w=bmp.width,h=bmp.height,sc=Math.min(1,max/Math.max(w,h));
+ const c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);
+ c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+ return new Promise(r=>c.toBlob(r,'image/jpeg',q));
+}
+async function addPhotos(files,room,findingId){
+ let n=0;
+ for(const f of files){
+  const blob=await shrink(f,2000,0.85),thumb=await shrink(f,320,0.7);
+  const id=uid();
+  await put('photos',{id,roomId:room.id,projectId:room.projectId,blob,thumb,caption:'',findingId:findingId||null,created:Date.now()});
+  n++; if(findingId){const fd=await get('findings',findingId);fd.photoIds=[...(fd.photoIds||[]),id];await put('findings',fd)}
+ }
+ return n;
+}
+function pickPhotos(useCam){return new Promise(res=>{const inp=useCam?$('#cam'):$('#gal');inp.value='';inp.onchange=()=>res([...inp.files]);inp.click()})}
+
+/* ====== Näkymät ====== */
+async function viewHome(){
+ setHeader('Kartoituskohteet',null);
+ const ps=(await all('projects')).sort((a,b)=>b.created-a.created);
+ const rooms=await all('rooms'),fnd=await all('findings');
+ app.innerHTML=ps.length?'<div class="list">'+ps.map(p=>`<div class="card" data-id="${p.id}"><div class="ttl">${esc(p.name)}</div><div class="mut">${esc(p.address||'')} ${p.date?'· '+esc(p.date):''}${p.type?' · '+esc((PTYPES.find(t=>t.k===p.type)||{}).n||''):''}</div><div class="mut">${pkinds(p).map(k=>KINDS.find(x=>x.k===k).n).join(' + ')}</div><div class="mut">${rooms.filter(r=>r.projectId===p.id).length} tilaa · ${fnd.filter(f=>f.projectId===p.id).length} havaintoa</div></div>`).join('')+'</div>'
+  :'<div class="empty">Ei vielä kohteita.<br>Aloita lisäämällä kartoituskohde.</div>';
+ app.querySelectorAll('.card').forEach(c=>c.onclick=()=>location.hash='#/p/'+c.dataset.id);
+ fab([['+ Uusi kohde','pri',newProject]]);
+}
+/* Kohdetyyppipohjat: yleisimmät tilanimet pikavalinnoiksi (oletuksia, Antti voi tarkentaa) */
+const ROOM_TEMPLATES={
+ 'Asuinkerrostalo':['Eteinen','Keittiö','Olohuone','Makuuhuone','Kylpyhuone','WC','Sauna','Vaatehuone','Parveke','Porraskäytävä','Kellarivarasto','Väestönsuoja','Pesutupa','Kuivaushuone','Lämmönjakohuone','Ullakko'],
+ 'Rivitalo':['Eteinen','Keittiö','Olohuone','Makuuhuone','Kylpyhuone','WC','Sauna','Kodinhoitohuone','Vaatehuone','Ulkovarasto','Tekninen tila','Ullakko'],
+ 'Omakotitalo / rintamamiestalo':['Eteinen','Tuulikaappi','Keittiö','Olohuone','Kamari','Makuuhuone','Kylpyhuone','WC','Sauna','Pesuhuone','Kodinhoitohuone','Portaikko','Kellari','Lämmityshuone / kattilahuone','Öljysäiliöhuone','Ullakko','Kuisti','Autotalli'],
+ 'Koulu':['Luokkahuone','Käytävä','Aula','Ruokasali','Keittiö','Opettajainhuone','Kanslia','Liikuntasali','Pukuhuone','Pesuhuone','WC','Teknisen työn luokka','Kotitalousluokka','Siivouskomero','Varasto','IV-konehuone','Porrashuone'],
+ 'Päiväkoti':['Eteinen / tuulikaappi','Kuraeteinen','Ryhmähuone','Lepohuone','Leikkihuone','Sali','Jakelukeittiö','WC','Pesuhuone','Henkilökunnan tila','Toimisto','Siivouskomero','Varasto','Tekninen tila'],
+ 'Toimisto / liike':['Aula','Toimisto','Neuvotteluhuone','Avotoimisto','Taukotila','Keittiö','WC','Siivouskomero','Arkisto','Varasto','Myymälä','Tekninen tila','Porrashuone'],
+ 'Muu':[],
+};
+const FLOOR_TEMPLATES={'Omakotitalo / rintamamiestalo':['Kellari','1. krs','Yläkerta','Ullakko','Ulko']};
+const INFO=[{k:'year',l:'Rakennusvuosi',t:'number',ph:'esim. 1972'},{k:'btype',l:'Rakennustyyppi',opts:Object.keys(ROOM_TEMPLATES)},{k:'floors',l:'Kerrosluku',t:'number'},{k:'renov',l:'Aiemmat korjaukset',ph:'esim. 1995 putkiremontti, 2008 ikkunat'},{k:'scope',l:'Hanke / kartoituksen laajuus',ph:'esim. linjasaneeraus, purku, märkätilaremontti'},{k:'contact',l:'Yhteyshenkilö / avaimet'},{k:'prev',l:'Aiemmat kartoitukset ja lähtöaineisto'},{k:'info',l:'Muut huomiot',area:1}];
+function infoFields(p,skip=[]){return INFO.filter(f=>!skip.includes(f.k)).map(f=>`<label>${f.l}</label>`+(f.opts?`<div class="chips" data-info="${f.k}">${f.opts.map(o=>`<button class="chip ${p[f.k]===o?'on':''}">${o}</button>`).join('')}</div>`:f.area?`<textarea data-info="${f.k}">${esc(p[f.k]||'')}</textarea>`:`<input data-info="${f.k}" ${f.t?`type="${f.t}" inputmode="numeric"`:''} value="${esc(p[f.k]||'')}" placeholder="${esc(f.ph||'')}">`)).join('')}
+function bindInfo(s){s.querySelectorAll('.chips[data-info] .chip').forEach(b=>b.onclick=()=>{const on=!b.classList.contains('on');b.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));if(on)b.classList.add('on')})}
+function readInfo(s,p){s.querySelectorAll('[data-info]').forEach(e=>{p[e.dataset.info]=e.classList.contains('chips')?((e.querySelector('.on')||{}).textContent||''):e.value.trim()})}
+/* Vihjeet rakennusvuoden perusteella (yleistietoa, ei korvaa näytteenottoa) */
+function yearHints(y){y=parseInt(y);if(!y)return '';const h=[];
+ if(y<1994)h.push('Asbestia voi esiintyä (käyttö kiellettiin 1994).');else h.push('Rakennettu 1994 jälkeen: asbesti epätodennäköinen, mutta korjauksissa käytetyt vanhat materiaalit mahdollisia.');
+ if(y>=1955&&y<=1980)h.push('PCB-saumamassat ja -maalit mahdollisia (käytössä n. 1955–1979).');
+ if(y<1990)h.push('PAH-yhdisteitä voi olla bitumi- ja kreosoottituotteissa sekä vanhoissa liimoissa.');
+ if(y<1980)h.push('Lyijymaalit mahdollisia vanhoissa maalipinnoissa.');
+ return h.join(' ');}
+const PTYPES=[{k:'piirustus',n:'Piirustuksista',d:'Tilaluettelo liitetään valmiiksi ennen kartoitusta'},{k:'paikalla',n:'Paikan päällä',d:'Tilat luodaan kierroksella: kerros, nimi, kuvat, koko'}];
+function newProject(){
+ let type='paikalla';
+ const s=sheet(`<h2>Uusi kohde</h2>
+  <label>Kartoitus (voi valita molemmat)</label><div class="chips" id="pk">${KINDS.map(k=>`<button class="chip ${k.k==='haitta'?'on':''}" data-kk="${k.k}">${k.n}</button>`).join('')}</div>
+  <label>Kohteen tyyppi</label><div class="mat" id="pt">${PTYPES.map(t=>`<button data-k="${t.k}" class="${t.k===type?'on':''}">${t.n}<small>${t.d}</small></button>`).join('')}</div>
+  ${infoFields({},['year','floors','renov','scope','contact','prev','info']).replace('Rakennustyyppi','Rakennustyyppi (antaa tilanimet pikavalinnoiksi)')}
+  <label>Kohteen nimi</label><input id="p1" placeholder="esim. As Oy Esimerkki, A 12">
+  <label>Osoite</label><input id="p2"><label>Tilaaja</label><input id="p3">
+  <label>Päivämäärä</label><input id="p4" type="date" value="${today()}">
+  <details style="margin-top:12px"><summary style="font-weight:600;padding:8px 0">Lähtötiedot (valinnainen)</summary>${infoFields({},['btype'])}</details>
+  <div class="btns"><button data-x>Peruuta</button><button class="pri" data-ok>Luo kohde</button></div>`);
+ bindInfo(s);
+ s.querySelectorAll('#pk .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+ s.querySelectorAll('#pt button').forEach(b=>b.onclick=()=>{type=b.dataset.k;s.querySelectorAll('#pt button').forEach(x=>x.classList.toggle('on',x===b))});
+ s.querySelector('[data-x]').onclick=()=>s.remove();
+ s.querySelector('[data-ok]').onclick=async()=>{const v=['#p1','#p2','#p3','#p4'].map(i=>s.querySelector(i).value.trim());if(!v[0]){toast('Anna kohteen nimi');return}
+  const kinds=[...s.querySelectorAll('#pk .on')].map(b=>b.dataset.kk);if(!kinds.length){toast('Valitse kartoituksen laji');return}
+  const p={id:uid(),type,kinds,name:v[0],address:v[1],client:v[2],date:v[3],created:Date.now()};readInfo(s,p);
+  await put('projects',p);s.remove();location.hash='#/p/'+p.id;setTimeout(()=>bulkRooms(p,[]),300)};
+}
+async function viewProject(id){
+ const p=await get('projects',id);if(!p)return location.hash='#/';
+ setHeader(p.name,'#/');
+ const rooms=sortRooms(await by('rooms','projectId',id));
+ const photos=await by('photos','projectId',id),fnd=await by('findings','projectId',id);
+ app.innerHTML=`<div class="card"><div class="mut">${esc(p.address||'')}${p.client?' · '+esc(p.client):''}${p.date?' · '+esc(p.date):''}</div>
+  ${INFO.filter(f=>p[f.k]).map(f=>`<div style="font-size:14px"><span class="mut">${f.l}:</span> ${esc(p[f.k])}</div>`).join('')}
+  ${yearHints(p.year)?`<div style="margin-top:8px;font-size:14px;background:#fff6e5;border-radius:8px;padding:8px">💡 ${esc(yearHints(p.year))}</div>`:''}
+  <div class="row" style="margin-top:8px;gap:6px"><button class="grow" id="sum">Yhteenveto</button><button class="grow" id="exp">Vie (ZIP)</button><button id="edit">✎</button></div></div>
+  <div class="grp">Tilat</div>`+
+  (rooms.length?'<div class="list">'+rooms.map(r=>{const pc=photos.filter(x=>x.roomId===r.id).length,fs=fnd.filter(x=>x.roomId===r.id);const risk=fs.filter(x=>x.kind!=='purku'&&x.state!=='ei').length;
+   return `<div class="card" data-id="${r.id}"><div class="row"><div class="grow"><div class="ttl">${esc(roomLabel(r))}</div><div class="mut">${roomSize(r)?roomSize(r)+' · ':''}${pc} kuvaa · ${fs.length} havaintoa</div></div>${risk?`<span class="badge b-epaily">${risk} ⚠</span>`:''}</div></div>`}).join('')+'</div>'
+  :'<div class="empty">Lisää ensimmäinen tila, esim. "Keittiö" tai "Kylpyhuone".</div>');
+ app.querySelectorAll('.list .card').forEach(c=>c.onclick=()=>location.hash='#/r/'+c.dataset.id);
+ $('#sum').onclick=()=>location.hash='#/s/'+id;
+ $('#exp').onclick=()=>exportZip(p);
+ $('#edit').onclick=()=>editProject(p);
+ fab([['☰ Tilaluettelo','',()=>bulkRooms(p,rooms)],['+ Tila','pri',()=>newRoom(p,rooms)]]);
+}
+const BUILDING_PARTS=['Julkisivu','Vesikatto','Yläpohja','Alapohja','Perustukset / sokkeli','Ikkunat ja ovet (ulko)','Porraskäytävä','Kellari','Ullakko','Tekniset tilat','Piha-alue'];
+async function bulkRooms(p,rooms){
+ const have=new Set(rooms.flatMap(r=>[r.name,(r.floor||'')+'|'+r.name]));
+ const s=sheet(`<h2>${p.type==='paikalla'&&!rooms.length?'Rakennusosat':'Lisää tilaluettelo'}</h2>
+  <div ${p.type==='paikalla'&&!rooms.length?'hidden':''}><div class="mut">Liitä tai kirjoita tilat, yksi per rivi (esim. piirustuksista koottu huoneluettelo).</div>
+  <textarea id="bl" style="min-height:180px" placeholder="1. krs / 101 Eteinen&#10;1. krs / 102 Keittiö / 12,5&#10;2. krs / 201 Makuuhuone"></textarea>
+  <div class="mut">Muoto: <i>kerros / nimi / ala m²</i> – kerros ja ala ovat valinnaisia.</div></div>
+  ${p.type==='paikalla'&&!rooms.length?'<div class="mut">Valitse rakennusosat, joille tehdään omat kohdat. Huoneet lisäät kierroksella napista "+ Tila".</div>':''}
+  <label>Rakennusosat (omat kohdat)</label><div class="chips" id="bp">${BUILDING_PARTS.map(n=>`<button class="chip ${have.has(n)?'':'on'}" ${have.has(n)?'disabled style="opacity:.4"':''}>${n}</button>`).join('')}</div>
+  <div class="btns"><button data-x>Peruuta</button><button class="pri" data-ok>Lisää tilat</button></div>`);
+ s.querySelectorAll('#bp .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+ s.querySelector('[data-x]').onclick=()=>s.remove();
+ s.querySelector('[data-ok]').onclick=async()=>{
+  const names=s.querySelector('#bl').value.split('\n').map(x=>x.replace(/^[\s\-•*]+/,'').trim()).filter(Boolean)
+   .concat([...s.querySelectorAll('#bp .chip.on')].map(b=>b.textContent));
+  let o=rooms.length?Math.max(...rooms.map(r=>r.order))+1:0,n=0;
+  for(const line of names){const parts=line.split('/').map(x=>x.trim()).filter(Boolean);let floor='',name=line,area='';
+   if(parts.length>1){let last=parts[parts.length-1].replace(/m²|m2/i,'').trim().replace(',','.');if(parts.length>2&&!isNaN(parseFloat(last))&&/^[\d.]+$/.test(last)){area=Number(last);parts.pop()}
+    if(parts.length>1){floor=parts[0];name=parts.slice(1).join(' / ')}else name=parts[0]}
+   else if(['Julkisivu','Vesikatto','Perustukset / sokkeli','Ikkunat ja ovet (ulko)','Piha-alue'].includes(line))floor='Ulko';
+   const key=floor+'|'+name;if(have.has(key)||have.has(name)&&!floor)continue;have.add(key);
+   await put('rooms',{id:uid(),projectId:p.id,name,floor,area,height:'',order:o++,created:Date.now()});n++}
+  s.remove();toast(n+' tilaa lisätty');route()};
+}
+async function editProject(p){
+ const s=sheet(`<h2>Muokkaa kohdetta</h2><label>Nimi</label><input id="e1" value="${esc(p.name)}"><label>Osoite</label><input id="e2" value="${esc(p.address||'')}"><label>Tilaaja</label><input id="e3" value="${esc(p.client||'')}"><label>Päivämäärä</label><input id="e4" type="date" value="${esc(p.date||'')}"><label>Kartoitus</label><div class="chips" id="ek">${KINDS.map(k=>`<button class="chip ${pkinds(p).includes(k.k)?'on':''}" data-kk="${k.k}">${k.n}</button>`).join('')}</div><label>Kohteen tyyppi</label><div class="chips" id="et">${PTYPES.map(t=>`<button class="chip ${p.type===t.k?'on':''}" data-k="${t.k}">${t.n}</button>`).join('')}</div><div class="grp">Lähtötiedot</div>${infoFields(p)}<div class="btns"><button class="dng" id="eDel">Poista kohde</button><button class="pri" id="eOk">Tallenna</button></div>`);
+ bindInfo(s);s.querySelectorAll('#ek .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));s.querySelectorAll('#et .chip').forEach(b=>b.onclick=()=>{p.type=b.dataset.k;s.querySelectorAll('#et .chip').forEach(x=>x.classList.toggle('on',x===b))});
+ s.querySelector('#eOk').onclick=async()=>{readInfo(s,p);const kk=[...s.querySelectorAll('#ek .on')].map(b=>b.dataset.kk);if(kk.length)p.kinds=kk;p.name=s.querySelector('#e1').value.trim()||p.name;p.address=s.querySelector('#e2').value.trim();p.client=s.querySelector('#e3').value.trim();p.date=s.querySelector('#e4').value;await put('projects',p);s.remove();route()};
+ s.querySelector('#eDel').onclick=async()=>{s.remove();if(!await confirmSheet(`Poistetaanko kohde "${p.name}" kaikkine kuvineen ja havaintoineen?`))return;
+  for(const st of ['rooms','photos','findings'])for(const o of await by(st,'projectId',p.id))await del(st,o.id);
+  await del('projects',p.id);location.hash='#/'};
+}
+const ROOM_SUGGEST=['Eteinen','Keittiö','Olohuone','Makuuhuone','Kylpyhuone','WC','Sauna','Kodinhoitohuone','Porraskäytävä','Kellari','Ullakko','Tekninen tila'];
+const FLOORS=['Kellari','1. krs','2. krs','3. krs','4. krs','5. krs','Ullakko','Ulko'];
+function sortRooms(rs){const FL=['Kellari','1. krs','2. krs','Yläkerta','3. krs','4. krs','5. krs','Ullakko','Ulko'];const fi=f=>{const i=FL.indexOf(f||'');return i<0?(f?50:99):i};return rs.sort((a,b)=>fi(a.floor)-fi(b.floor)||String(a.floor||'').localeCompare(String(b.floor||''),'fi')||a.order-b.order)}
+const roomLabel=r=>(r.floor?r.floor+' / ':'')+r.name;
+const wallArea=r=>Math.round(4*Math.sqrt(r.area)*r.height*10)/10; /* arvio neliön muotoiselle huoneelle, ei vähennä aukkoja */
+const roomSize=r=>[r.area?fmt(r.area)+' m²':'',r.height?'h '+fmt(r.height)+' m':''].filter(Boolean).join(', ');
+function newRoom(p,rooms){return roomSheet(p,rooms,null)}
+function roomSheet(p,rooms,r){
+ const isNew=!r;
+ const lastFloor=isNew&&rooms.length?[...rooms].sort((a,b)=>b.created-a.created)[0].floor||'':'';
+ r=r?{...r}:{id:uid(),projectId:p.id,name:'',floor:lastFloor,area:'',height:'',order:rooms.length?Math.max(...rooms.map(r=>r.order))+1:0,created:Date.now()};
+ const s=sheet(`<h2>${isNew?'Uusi tila':'Muokkaa tilaa'}</h2>
+  <label>Kerros</label><div class="chips" id="rf">${(FLOOR_TEMPLATES[p.btype]||FLOORS).map(f=>`<button class="chip ${r.floor===f?'on':''}">${f}</button>`).join('')}</div>
+  <input id="rfi" style="margin-top:6px" value="${esc(r.floor||'')}" placeholder="tai kirjoita, esim. B-porras 2. krs">
+  <label>Tilan nimi</label><div class="chips" id="rs">${((ROOM_TEMPLATES[p.btype]||[]).length?ROOM_TEMPLATES[p.btype]:ROOM_SUGGEST).map(n=>`<button class="chip">${n}</button>`).join('')}</div>
+  <input id="rn" style="margin-top:6px" value="${esc(r.name)}" placeholder="esim. Keittiö tai huone 104">
+  <label>Koko (valinnainen)</label>
+  <div class="row" style="gap:6px"><input id="ra" type="text" inputmode="decimal" value="${esc(r.area)}" placeholder="pinta-ala m²" style="font-size:20px"><input id="rh" type="text" inputmode="decimal" value="${esc(r.height)}" placeholder="korkeus m"></div>
+  <div class="btns"><button data-x>Peruuta</button><button class="pri" data-ok>${isNew?'Lisää ja avaa':'Tallenna'}</button></div>`);
+ const fi=s.querySelector('#rfi'),inp=s.querySelector('#rn'),ra=s.querySelector('#ra');
+ s.querySelectorAll('#rf .chip').forEach(b=>b.onclick=()=>{fi.value=b.textContent;s.querySelectorAll('#rf .chip').forEach(x=>x.classList.toggle('on',x===b))});
+ fi.oninput=()=>s.querySelectorAll('#rf .chip').forEach(x=>x.classList.toggle('on',x.textContent===fi.value));
+ s.querySelectorAll('#rs .chip').forEach(b=>b.onclick=()=>{const fl=fi.value.trim();let n=b.textContent,k=2;while(rooms.some(x=>x.id!==r.id&&x.name===n&&(x.floor||'')===fl))n=b.textContent+' '+k++;inp.value=n});
+ s.querySelector('[data-x]').onclick=()=>s.remove();
+ const num=v=>{v=String(v).replace(',','.').trim();return v===''?'':Number(v)};
+ const ok=async()=>{const n=inp.value.trim();if(!n){toast('Anna tilan nimi');return}
+  r.name=n;r.floor=fi.value.trim();r.area=num(ra.value);r.height=num(s.querySelector('#rh').value);
+  await put('rooms',r);s.remove();if(isNew){roomTab='ph';location.hash='#/r/'+r.id}else route()};
+ s.querySelector('[data-ok]').onclick=ok;
+}
+let roomTab='fnd';
+async function viewRoom(id){
+ const r=await get('rooms',id);if(!r)return location.hash='#/';
+ setHeader(roomLabel(r),'#/p/'+r.projectId);
+ const photos=(await by('photos','roomId',id)).sort((a,b)=>a.created-b.created);
+ const fnd=(await by('findings','roomId',id)).sort((a,b)=>a.created-b.created);
+ const pmap=Object.fromEntries(photos.map(x=>[x.id,x]));
+ let h=`<div class="tabs"><button data-t="fnd" class="${roomTab==='fnd'?'on':''}">Havainnot (${fnd.length})</button><button data-t="ph" class="${roomTab==='ph'?'on':''}">Kuvat (${photos.length})</button></div>`;
+ if(roomTab==='ph'){
+  h+=photos.length?'<div class="grid">'+photos.map(x=>`<div class="ph" data-id="${x.id}"><img loading="lazy" src="${blobUrl(x.thumb)}">${x.caption||x.findingId?`<div class="cap">${esc(x.caption||(fnd.find(f=>f.id===x.findingId)||{}).material||'')}</div>`:''}</div>`).join('')+'</div>'
+   :'<div class="empty">Ei kuvia. Ota kuva kameralla.</div>';
+ }else{
+  h+=fnd.length?fnd.map(f=>`<div class="card fnd" data-id="${f.id}"><div class="row"><div class="grow"><div class="ttl">${esc(f.material)}</div><div class="mut">${esc(f.part||'')}${f.sampleId?' · näyte '+esc(f.sampleId):''}</div></div><div style="text-align:right"><div class="qtyv">${f.qty!=null&&f.qty!==''?fmt(f.qty)+' '+esc(f.unit):'–'}</div>${badge(f)}</div></div>${f.notes?`<div class="mut" style="margin-top:4px">${esc(f.notes)}</div>`:''}${(f.photoIds||[]).filter(i=>pmap[i]).length?'<div class="thumbs">'+f.photoIds.filter(i=>pmap[i]).map(i=>`<img src="${blobUrl(pmap[i].thumb)}">`).join('')+'</div>':''}</div>`).join('')
+   :'<div class="empty">Ei havaintoja. Lisää löydetty materiaali napilla.</div>';
+ }
+ h+=`<div class="row" style="margin-top:14px;gap:6px"><button class="grow" id="ren">Muokkaa tilaa${roomSize(r)?' ('+roomSize(r)+')':''}</button><button class="dng" id="rdel">Poista tila</button></div>`;
+ app.innerHTML=h;
+ app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{roomTab=b.dataset.t;route()});
+ app.querySelectorAll('.ph').forEach(e=>e.onclick=()=>viewer(photos,photos.findIndex(x=>x.id===e.dataset.id),fnd));
+ app.querySelectorAll('.fnd').forEach(e=>e.onclick=()=>findingSheet(r,fnd.find(f=>f.id===e.dataset.id),photos));
+ $('#ren').onclick=async()=>{roomSheet(await get('projects',r.projectId),await by('rooms','projectId',r.projectId),r)};
+ $('#rdel').onclick=async()=>{if(!await confirmSheet(`Poistetaanko tila "${r.name}" kuvineen ja havaintoineen?`))return;for(const st of ['photos','findings'])for(const o of await by(st,'roomId',r.id))await del(st,o.id);await del('rooms',r.id);location.hash='#/p/'+r.projectId};
+ fab([['📷 Kuva','',async()=>{const fs=await pickPhotos(true);if(fs.length){toast('Tallennetaan…');await addPhotos(fs,r);toast('Kuva tallennettu');if(!document.querySelector('.sheet,.viewer')){roomTab='ph';route()}}},()=>longPressGallery(r)],['+ Havainto','pri',()=>findingSheet(r,null,photos)]]);
+}
+async function longPressGallery(r){const fs=await pickPhotos(false);if(fs.length){toast('Tallennetaan '+fs.length+' kuvaa…');await addPhotos(fs,r);if(!document.querySelector('.sheet,.viewer')){roomTab='ph';route()}}}
+
+function viewer(photos,i,fnd){
+ const v=document.createElement('div');v.className='viewer';document.body.appendChild(v);
+ const draw=()=>{const x=photos[i];const f=x.findingId&&fnd.find(f=>f.id===x.findingId);
+  v.innerHTML=`<img src="${blobUrl(x.blob)}"><input id="vc" placeholder="Kuvateksti" value="${esc(x.caption)}">${f?`<div style="color:#ccc;padding:0 10px 6px;font-size:14px">Liitetty: ${esc(f.material)}</div>`:''}<div class="bar"><button id="vp">‹</button><button id="vd">Poista</button><button id="vx">Sulje</button><button id="vn">›</button></div>`;
+  const save=async()=>{const c=v.querySelector('#vc').value.trim();if(c!==x.caption){x.caption=c;await put('photos',x)}};
+  v.querySelector('#vp').onclick=async()=>{await save();i=(i-1+photos.length)%photos.length;draw()};
+  v.querySelector('#vn').onclick=async()=>{await save();i=(i+1)%photos.length;draw()};
+  v.querySelector('#vx').onclick=async()=>{await save();v.remove();route()};
+  v.querySelector('#vd').onclick=async()=>{if(!await confirmSheet('Poistetaanko kuva?'))return;await del('photos',x.id);
+   if(x.findingId){const fd=await get('findings',x.findingId);if(fd){fd.photoIds=(fd.photoIds||[]).filter(p=>p!==x.id);await put('findings',fd)}}
+   photos.splice(i,1);if(!photos.length){v.remove();return route()}i=i%photos.length;draw()};
+ };draw();
+}
+
+/* Havaintolomake */
+async function findingSheet(room,f,photos){
+ const isNew=!f;const proj=await get('projects',room.projectId);const kinds=pkinds(proj);
+ f=f?{...f}:{id:uid(),roomId:room.id,projectId:room.projectId,kind:kinds[0],treat:'',material:'',analytes:'',part:'',qty:'',unit:'m²',state:'epaily',sampleId:'',notes:'',photoIds:[],created:Date.now()};
+ const pendingFiles=[];
+ const s=sheet(`<h2>${isNew?'Uusi havainto':'Muokkaa havaintoa'}</h2>
+  ${kinds.length>1?`<div class="tabs" id="fk">${KINDS.map(k=>`<button data-kk="${k.k}" class="${(f.kind||'haitta')===k.k?'on':''}">${k.k==='haitta'?'Haitta-aineet':'Purkumateriaalit'}</button>`).join('')}</div>`:''}
+  <div id="mats"></div>
+  <label>Materiaali (voit kirjoittaa myös itse)</label><input id="fm" value="${esc(f.material)}">
+  <label>Rakenneosa</label><div class="chips" id="fp">${PARTS.map(p=>`<button class="chip ${f.part===p?'on':''}">${p}</button>`).join('')}</div>
+  <label>Määrä</label>${room.area?`<div class="chips" style="margin-bottom:6px"><button class="chip" id="farea">= lattia-ala ${fmt(room.area)} m²</button>${room.height?`<button class="chip" id="fwall">≈ seinäala ${fmt(wallArea(room))} m²</button>`:''}</div>`:''}<div class="qty"><input id="fq" type="text" inputmode="decimal" value="${esc(f.qty)}" placeholder="0">${UNITS.map(u=>`<button class="chip ${f.unit===u?'on':''}" data-u="${u}">${u}</button>`).join('')}</div>
+  <div id="hz"><label>Tila</label><div class="chips" id="fs">${STATES.map(x=>`<button class="chip ${f.state===x.k?'on':''}" data-k="${x.k}">${x.n}</button>`).join('')}</div>
+  <label>Näytetunnus</label><input id="fn" value="${esc(f.sampleId)}" placeholder="esim. N1"></div>
+  <div id="dm"><label>Käsittely</label><div class="chips" id="ft">${TREAT.map(x=>`<button class="chip ${f.treat===x?'on':''}">${x}</button>`).join('')}</div></div>
+  <label>Huomiot</label><textarea id="fx" placeholder="Sijainti, kunto, laajuus…">${esc(f.notes)}</textarea>
+  <label>Kuvat</label><div class="row" style="gap:6px"><button class="grow" id="fcam">📷 Ota kuva</button><button class="grow" id="fgal">🖼 Galleriasta</button></div>
+  <div class="thumbs" id="fth"></div>
+  <div class="btns">${isNew?'<button data-x>Peruuta</button>':'<button class="dng" id="fdel">Poista</button>'}<button class="pri" id="fok">Tallenna</button></div>`);
+ const mats=s.querySelector('#mats'),fm=s.querySelector('#fm');
+ const showKind=()=>{const pk=(f.kind||'haitta')==='purku';s.querySelector('#hz').hidden=pk;s.querySelector('#dm').hidden=!pk};
+ const drawMats=()=>{showKind();mats.innerHTML=((f.kind||'haitta')==='purku'?DEMO:MATERIALS).map(g=>`<div class="grp">${esc(g.g)}</div><div class="mat">${g.items.map(m=>`<button data-n="${esc(m.n)}" data-u="${esc(m.u)}" data-a="${esc(m.a||'')}" class="${f.material===m.n?'on':''}">${esc(m.n)}${m.a?`<small>${esc(m.a)}</small>`:''}</button>`).join('')}</div>`).join('');
+  mats.querySelectorAll('button').forEach(b=>b.onclick=()=>{f.material=b.dataset.n;if(f.kind==='purku'){if(b.dataset.a&&!f.treat){f.treat=TREAT.find(t=>t.toLowerCase()===b.dataset.a)||'';s.querySelectorAll('#ft .chip').forEach(x=>x.classList.toggle('on',x.textContent===f.treat))}}else f.analytes=b.dataset.a;fm.value=f.material;if(!f.qty&&f.qty!==0){f.unit=b.dataset.u;s.querySelectorAll('.qty [data-u]').forEach(x=>x.classList.toggle('on',x.dataset.u===f.unit))}
+   if(b.closest('.mat')){mats.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}
+   s.querySelector('#fp').scrollIntoView({behavior:'smooth',block:'start'})});};
+ drawMats();
+ s.querySelectorAll('#fk button').forEach(b=>b.onclick=()=>{f.kind=b.dataset.kk;s.querySelectorAll('#fk button').forEach(x=>x.classList.toggle('on',x===b));drawMats()});
+ s.querySelectorAll('#ft .chip').forEach(b=>b.onclick=()=>{f.treat=f.treat===b.textContent?'':b.textContent;s.querySelectorAll('#ft .chip').forEach(x=>x.classList.toggle('on',x.textContent===f.treat))});
+ fm.oninput=()=>{f.material=fm.value;mats.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.n===fm.value))};
+ s.querySelectorAll('#fp .chip').forEach(b=>b.onclick=()=>{f.part=f.part===b.textContent?'':b.textContent;s.querySelectorAll('#fp .chip').forEach(x=>x.classList.toggle('on',x.textContent===f.part))});
+ s.querySelectorAll('.qty [data-u]').forEach(b=>b.onclick=()=>{f.unit=b.dataset.u;s.querySelectorAll('.qty [data-u]').forEach(x=>x.classList.toggle('on',x===b))});
+ s.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{f.state=b.dataset.k;s.querySelectorAll('[data-k]').forEach(x=>x.classList.toggle('on',x===b))});
+ const setQ=(v)=>{s.querySelector('#fq').value=v;f.unit='m²';s.querySelectorAll('.qty [data-u]').forEach(x=>x.classList.toggle('on',x.dataset.u==='m²'))};
+ const fa=s.querySelector('#farea');if(fa)fa.onclick=()=>setQ(room.area);
+ const fw=s.querySelector('#fwall');if(fw)fw.onclick=()=>setQ(wallArea(room));
+ const th=s.querySelector('#fth');
+ const drawTh=()=>{const linked=photos.filter(p=>(f.photoIds||[]).includes(p.id));
+  th.innerHTML=linked.map(p=>`<img src="${blobUrl(p.thumb)}">`).join('')+pendingFiles.map(x=>`<img src="${blobUrl(x)}">`).join('')+
+   (photos.filter(p=>!(f.photoIds||[]).includes(p.id)&&!p.findingId).length?`<button id="flink" style="flex:none;font-size:13px">Liitä tilan kuvia</button>`:'');
+  const fl=th.querySelector('#flink');if(fl)fl.onclick=linkExisting;};
+ const linkExisting=()=>{const free=photos.filter(p=>!(f.photoIds||[]).includes(p.id)&&!p.findingId);const sel=new Set();
+  const s2=sheet(`<h2>Valitse kuvat</h2><div class="grid">${free.map(p=>`<div class="ph" data-id="${p.id}"><img src="${blobUrl(p.thumb)}"></div>`).join('')}</div><div class="btns"><button data-x>Peruuta</button><button class="pri" data-ok>Liitä</button></div>`);
+  s2.querySelectorAll('.ph').forEach(e=>e.onclick=()=>{const id=e.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);e.style.outline=sel.has(id)?'4px solid var(--acc)':''});
+  s2.querySelector('[data-x]').onclick=()=>s2.remove();
+  s2.querySelector('[data-ok]').onclick=()=>{f.photoIds=[...(f.photoIds||[]),...sel];s2.remove();drawTh()};};
+ drawTh();
+ s.querySelector('#fcam').onclick=async()=>{pendingFiles.push(...await pickPhotos(true));drawTh()};
+ s.querySelector('#fgal').onclick=async()=>{pendingFiles.push(...await pickPhotos(false));drawTh()};
+ const x=s.querySelector('[data-x]');if(x)x.onclick=()=>s.remove();
+ const d=s.querySelector('#fdel');if(d)d.onclick=async()=>{if(!await confirmSheet('Poistetaanko havainto? Kuvat jäävät tilan kuviin.'))return;
+  for(const p of photos.filter(p=>p.findingId===f.id)){p.findingId=null;await put('photos',p)}
+  await del('findings',f.id);s.remove();route()};
+ s.querySelector('#fok').onclick=async()=>{
+  f.material=fm.value.trim();if(!f.material){toast('Valitse materiaali');return}
+  const q=s.querySelector('#fq').value.replace(',','.');f.qty=q===''?'':Number(q);
+  f.sampleId=s.querySelector('#fn').value.trim();f.notes=s.querySelector('#fx').value.trim();
+  await put('findings',f);
+  for(const p of photos.filter(p=>(f.photoIds||[]).includes(p.id)&&p.findingId!==f.id)){p.findingId=f.id;await put('photos',p)}
+  if(pendingFiles.length){toast('Tallennetaan kuvia…');await addPhotos(pendingFiles,room,f.id)}
+  s.remove();roomTab='fnd';route()};
+}
+
+/* Yhteenveto */
+async function viewSummary(id){
+ const p=await get('projects',id);if(!p)return location.hash='#/';
+ setHeader('Yhteenveto','#/p/'+id);
+ const rooms=sortRooms(await by('rooms','projectId',id));
+ const fnd=await by('findings','projectId',id);
+ const rn=Object.fromEntries(rooms.map(r=>[r.id,r.name]));
+ const tot={};
+ const dtot={};
+ for(const f of fnd){if(f.kind==='purku'){const k=f.material+'|'+f.unit;dtot[k]=dtot[k]||{m:f.material,u:f.unit,q:0,st:new Set()};dtot[k].q+=Number(f.qty)||0;if(f.treat)dtot[k].st.add(f.treat);continue}
+  if(f.state==='ei')continue;const k=f.material+'|'+f.unit;tot[k]=tot[k]||{m:f.material,u:f.unit,q:0,n:0,st:new Set()};tot[k].q+=Number(f.qty)||0;tot[k].n++;tot[k].st.add(stateName(f.state))}
+ const rows=Object.values(tot).sort((a,b)=>a.m.localeCompare(b.m,'fi'));
+ const drows=Object.values(dtot).sort((a,b)=>a.m.localeCompare(b.m,'fi'));
+ const kinds=pkinds(p);
+ app.innerHTML=`<div class="card"><div class="ttl">${esc(p.name)}</div><div class="mut">${esc(p.address||'')} ${esc(p.date||'')}</div></div>
+ ${kinds.includes('haitta')?`<div class="grp">Haitta-ainemateriaalit</div><div class="card">${rows.length?`<table><tr><th>Materiaali</th><th>Tila</th><th class="n">Määrä</th></tr>${rows.map(r=>`<tr><td>${esc(r.m)}</td><td class="mut">${[...r.st].join(', ')}</td><td class="n"><b>${fmt(r.q)}</b> ${esc(r.u)}</td></tr>`).join('')}</table><div class="mut" style="margin-top:6px">Ei sisällä havaintoja, joiden tila on "Ei haitta-ainetta".</div>`:'<div class="mut">Ei havaintoja.</div>'}</div>`:''}
+ ${kinds.includes('purku')?`<div class="grp">Purkumateriaalit</div><div class="card">${drows.length?`<table><tr><th>Materiaali</th><th>Käsittely</th><th class="n">Määrä</th></tr>${drows.map(r=>`<tr><td>${esc(r.m)}</td><td class="mut">${[...r.st].join(', ')}</td><td class="n"><b>${fmt(r.q)}</b> ${esc(r.u)}</td></tr>`).join('')}</table>`:'<div class="mut">Ei purkumateriaaleja.</div>'}</div>`:''}
+ <div class="grp">Tiloittain</div>${rooms.map(r=>{const fs=fnd.filter(f=>f.roomId===r.id);return `<div class="card"><div class="ttl">${esc(roomLabel(r))}</div>${roomSize(r)?`<div class="mut">${roomSize(r)}</div>`:''}${fs.length?`<table>${fs.map(f=>`<tr><td>${esc(f.material)}${f.part?`<div class="mut">${esc(f.part)}</div>`:''}</td><td>${badge(f)}${f.sampleId?`<div class="mut">${esc(f.sampleId)}</div>`:''}</td><td class="n">${f.qty!==''&&f.qty!=null?fmt(f.qty)+' '+esc(f.unit):'–'}</td></tr>`).join('')}</table>`:'<div class="mut">Ei havaintoja</div>'}</div>`}).join('')}
+ <div class="row" style="gap:6px"><button class="grow" id="csv">Jaa CSV</button><button class="grow pri" id="zip">Vie ZIP (kuvat + CSV)</button></div>`;
+ $('#csv').onclick=()=>shareCsv(p);
+ $('#zip').onclick=()=>exportZip(p);
+ fab([]);
+}
+
+/* ====== Vienti ====== */
+const safe=s=>String(s||'').replace(/[\\/:*?"<>|]+/g,'-').replace(/\s+/g,'_').slice(0,60);
+async function buildCsv(p){
+ const rooms=sortRooms(await by('rooms','projectId',p.id));
+ const fnd=await by('findings','projectId',p.id);const photos=await by('photos','projectId',p.id);
+ const pn=photoNames(rooms,photos);
+ const q=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const lines=[['Kohde','Kerros','Tila','Tilan ala m²','Laji','Materiaali','Mahdolliset haitta-aineet','Rakenneosa','Määrä','Yksikkö','Tila / käsittely','Näytetunnus','Huomiot','Kuvat'].join(';')];
+ for(const r of rooms)for(const f of fnd.filter(f=>f.roomId===r.id).sort((a,b)=>a.created-b.created))
+  lines.push([p.name,r.floor||'',r.name,r.area===''||r.area==null?'':String(r.area).replace('.',','),f.kind==='purku'?'Purkumateriaali':'Haitta-aine',f.material,f.analytes,f.part,f.qty===''?'':String(f.qty).replace('.',','),f.unit,f.kind==='purku'?(f.treat||''):stateName(f.state),f.sampleId,f.notes,(f.photoIds||[]).map(i=>pn[i]).filter(Boolean).join(' ')].map(q).join(';'));
+ const head=[['Kohde',p.name],['Osoite',p.address],['Tilaaja',p.client],['Päivämäärä',p.date],...INFO.map(f=>[f.l,p[f.k]])].filter(x=>x[1]).map(x=>x.map(q).join(';'));
+ return '\ufeff'+head.join('\r\n')+'\r\n\r\n'+lines.join('\r\n');
+}
+function photoNames(rooms,photos){const m={};rooms.forEach((r,ri)=>{photos.filter(x=>x.roomId===r.id).sort((a,b)=>a.created-b.created).forEach((x,i)=>{const rl=safe(roomLabel(r));m[x.id]=`${String(ri+1).padStart(2,'0')}_${rl}/${rl}_${String(i+1).padStart(3,'0')}${x.caption?'_'+safe(x.caption):''}.jpg`})});return m}
+async function shareCsv(p){
+ const csv=await buildCsv(p);const file=new File([csv],safe(p.name)+'_havainnot.csv',{type:'text/csv'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:p.name});return}catch(e){if(e.name==='AbortError')return}}
+ download(file,file.name);
+}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+/* Yksinkertainen ZIP (tallennus ilman pakkausta, JPEG on jo pakattu) */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+async function makeZip(entries){
+ const enc=new TextEncoder(),parts=[],central=[];let off=0;
+ const d=new Date(),dt=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1)),dd=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate());
+ for(const e of entries){
+  const data=e.data instanceof Blob?new Uint8Array(await e.data.arrayBuffer()):enc.encode(e.data);
+  const name=enc.encode(e.name),crc=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,dt,true);h.setUint16(12,dd,true);
+  h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,name.length,true);h.setUint16(28,0,true);
+  parts.push(h.buffer,name,data);
+  const c=new DataView(new ArrayBuffer(46));
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,dt,true);c.setUint16(14,dd,true);
+  c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,name.length,true);c.setUint32(42,off,true);
+  central.push(c.buffer,name);off+=30+name.length+data.length;
+ }
+ const csize=central.reduce((s,b)=>s+(b.byteLength??b.length),0);
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,csize,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...central,e.buffer],{type:'application/zip'});
+}
+async function exportZip(p){
+ toast('Kootaan ZIP-tiedostoa…');
+ const rooms=sortRooms(await by('rooms','projectId',p.id));
+ const photos=await by('photos','projectId',p.id),fnd=await by('findings','projectId',p.id);
+ const pn=photoNames(rooms,photos);
+ const entries=[{name:safe(p.name)+'_havainnot.csv',data:await buildCsv(p)}];
+ for(const x of photos)if(pn[x.id])entries.push({name:'kuvat/'+pn[x.id],data:x.blob});
+ entries.push({name:'varmuuskopio.json',data:JSON.stringify({version:1,exported:new Date().toISOString(),project:p,rooms,findings:fnd,photos:photos.map(x=>({id:x.id,roomId:x.roomId,caption:x.caption,findingId:x.findingId,created:x.created,file:'kuvat/'+pn[x.id]}))},null,1)});
+ const zip=await makeZip(entries);
+ download(zip,safe(p.name)+'_'+today()+'.zip');
+}
+
+/* ====== Asetukset: omat materiaalinapit ====== */
+const matText=M=>M.map(g=>'# '+g.g+'\n'+g.items.map(m=>`${m.n} ; ${m.u} ; ${m.a||''}`).join('\n')).join('\n');
+function parseMat(t){const gs=[];let cur=null;
+ for(const line of t.split('\n')){const x=line.trim();if(!x)continue;
+  if(x.startsWith('#')){cur={g:x.slice(1).trim(),items:[]};gs.push(cur);continue}
+  if(!cur){cur={g:'Materiaalit',items:[]};gs.push(cur)}
+  const [n,u,a]=x.split(';').map(y=>(y||'').trim());if(n)cur.items.push({n,u:UNITS.includes(u)?u:'kpl',a:a||''})}
+ return gs}
+function settings(){
+ const s=sheet(`<h2>Asetukset</h2>
+  <div class="mut">Muoto: ryhmän otsikko rivillä, joka alkaa #. Sitten yksi nappi per rivi: <i>nimi ; yksikkö ; lisätieto</i>. Yksiköt: ${UNITS.join(', ')}.</div>
+  <label>Haitta-ainemateriaalit (lisätieto = mahdolliset haitta-aineet)</label>
+  <textarea id="mt" style="min-height:260px;font-family:monospace;font-size:13px">${esc(matText(MATERIALS))}</textarea>
+  <label>Purkumateriaalit (lisätieto = oletuskäsittely)</label>
+  <textarea id="md" style="min-height:260px;font-family:monospace;font-size:13px">${esc(matText(DEMO))}</textarea>
+  <div class="btns"><button id="mreset">Palauta oletukset</button><button class="pri" id="mok">Tallenna</button></div>
+  <div class="mut" style="margin-top:16px" id="stor"></div>`);
+ s.querySelector('#mok').onclick=()=>{const a=parseMat(s.querySelector('#mt').value),d=parseMat(s.querySelector('#md').value);
+  if(!a.length||!d.length)return toast('Lista on tyhjä');MATERIALS=a;saveMaterials(a);DEMO=d;localStorage.setItem('demoMaterials',JSON.stringify(d));s.remove();toast('Tallennettu')};
+ s.querySelector('#mreset').onclick=()=>{localStorage.removeItem('materials');localStorage.removeItem('demoMaterials');MATERIALS=DEFAULT_MATERIALS;DEMO=DEFAULT_DEMO;s.remove();toast('Oletukset palautettu')};
+ if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(async e=>{const per=navigator.storage.persisted?await navigator.storage.persisted():false;
+  s.querySelector('#stor').innerHTML=`Tallennustilaa käytössä ${(e.usage/1048576).toFixed(1)} Mt / ${(e.quota/1073741824).toFixed(1)} Gt.<br>Pysyvä tallennus: ${per?'kyllä':'ei (vie ZIP-varmuuskopio säännöllisesti)'}<br>Versio 0.2`});
+}
+
+/* ====== Reititys ====== */
+function fab(btns){let f=$('.fab');if(f)f.remove();if(!btns.length)return;f=document.createElement('div');f.className='fab';
+ for(const [t,c,fn,alt] of btns){const b=document.createElement('button');b.textContent=t;if(c)b.className=c;b.onclick=fn;
+  if(alt){let tm;b.addEventListener('contextmenu',e=>{e.preventDefault();alt()});}
+  f.appendChild(b)}document.body.appendChild(f)}
+async function route(){
+ freeUrls();document.querySelectorAll('.sheet').forEach(s=>s.remove());
+ const [,v,id]=(location.hash||'#/').split('/');
+ window.scrollTo(0,0);
+ if(v==='p')await viewProject(id);else if(v==='r')await viewRoom(id);else if(v==='s')await viewSummary(id);else await viewHome();
+}
+$('#menu').onclick=settings;
+window.addEventListener('hashchange',route);
+openDB().then(async()=>{route();if(navigator.storage&&navigator.storage.persist)try{await navigator.storage.persist()}catch(e){}});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
