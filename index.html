@@ -46,7 +46,7 @@ button,.btn{font:inherit;border-radius:10px;border:1px solid var(--line);backgro
 label{display:block;font-size:14px;color:var(--mut);margin:12px 0 4px}
 input,textarea,select{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
 textarea{min-height:70px}
-.qty{display:flex;gap:6px}
+.qty{display:flex;flex-wrap:wrap;gap:6px}.qty input{flex:1 1 100%;width:100%}
 .qty input{font-size:22px;text-align:right}
 .qty .chip{min-width:56px}
 .badge{display:inline-block;font-size:12px;border-radius:10px;padding:2px 8px;font-weight:600;color:#fff;background:var(--mut)}
@@ -662,10 +662,10 @@ async function makeZip(entries){
  return new Blob([...parts,...central,e.buffer],{type:'application/zip'});
 }
 /* Massalaskentataulukko Excel-muodossa (sarakkeet A–J kuten Antin pohjassa) */
-function xlsxBlob(rows,widths,sheetName){
+function xlsxBlob(rows,widths,sheetName,wrapCols=[],freeze=0){
  const X=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
  const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=(i-m-1)/26}return s};
- const sd=rows.map((r,ri)=>{const cells=(r.cells||r).map((v,ci)=>{if(v===''||v==null)return '';const ref=col(ci)+(ri+1),st=r.bold?' s="1"':' s="2"';
+ const sd=rows.map((r,ri)=>{const cells=(r.cells||r).map((v,ci)=>{if(v===''||v==null)return '';const ref=col(ci)+(ri+1),st=r.head?' s="3"':r.bold?' s="1"':wrapCols.includes(ci)?' s="2"':'';
   return typeof v==='number'?`<c r="${ref}"${st}><v>${v}</v></c>`:`<c r="${ref}" t="inlineStr"${st}><is><t xml:space="preserve">${X(v)}</t></is></c>`}).join('');return `<row r="${ri+1}">${cells}</row>`}).join('');
  const NS='http://schemas.openxmlformats.org';
  const files=[
@@ -673,8 +673,8 @@ function xlsxBlob(rows,widths,sheetName){
   {name:'_rels/.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
   {name:'xl/workbook.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${NS}/spreadsheetml/2006/main" xmlns:r="${NS}/officeDocument/2006/relationships"><sheets><sheet name="${X(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`},
   {name:'xl/_rels/workbook.xml.rels',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${NS}/package/2006/relationships"><Relationship Id="rId1" Type="${NS}/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${NS}/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`},
-  {name:'xl/styles.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" applyFont="1"/><xf applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf></cellXfs></styleSheet>`},
-  {name:'xl/worksheets/sheet1.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}/spreadsheetml/2006/main"><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData></worksheet>`},
+  {name:'xl/styles.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="${NS}/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="Arial"/></font><font><b/><sz val="10"/><name val="Arial"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFDCE8DC"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf/><xf fontId="1" applyFont="1"/><xf applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf><xf fontId="1" fillId="2" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="center"/></xf></cellXfs></styleSheet>`},
+  {name:'xl/worksheets/sheet1.xml',data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="${NS}/spreadsheetml/2006/main">${freeze?`<sheetViews><sheetView workbookViewId="0"><pane ySplit="${freeze}" topLeftCell="A${freeze+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>`:''}<cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData></worksheet>`},
  ];
  return makeZip(files).then(b=>new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
 }
@@ -682,7 +682,7 @@ async function buildMassXlsx(p){
  const rooms=sortRooms(await by('rooms','projectId',p.id));
  const fnd=(await by('findings','projectId',p.id)).filter(f=>f.kind!=='purku').sort((a,b)=>a.created-b.created);
  const rows=[{bold:1,cells:[p.name,'','MASSALASKENTATAULUKKO']},[[p.address,p.date].filter(Boolean).join(' · ')],
-  {bold:1,cells:['Tila tai kerros','Piirustusmerkinnät','Asbestin esiintyminen rakenteissa','Määrä','Näytenro','Tulos','Laatu','Kunto','Pölyävyys','Toimenpide-ehdotus','Yksikkö','Huomiot']},[]];
+  {head:1,cells:['Tila tai kerros','Piirustusmerkinnät','Asbestin esiintyminen rakenteissa','Määrä','Näytenro','Tulos','Laatu','Kunto','Pölyävyys','Toimenpide-ehdotus','Yksikkö','Huomiot']},[]];
  const floors=[...new Set(rooms.map(r=>r.floor||''))];
  for(const fl of floors){
   rows.push({bold:1,cells:[(fl||'Rakennus').toUpperCase()]});let any=false;
@@ -699,13 +699,13 @@ async function buildMassXlsx(p){
  rows.push([],{bold:1,cells:['','KAIKKI KERROKSET YHTEENSÄ']});
  for(const t of Object.values(tot).sort((a,b)=>a.c.localeCompare(b.c,'fi')))rows.push([t.c,t.d,Math.round(t.q*100)/100,t.u]);
  rows.push([],['Taulukossa ovat kaikki kartoituksessa kirjatut rakenteet. Poista asbestittomat (E), kun laboratoriotulokset ovat valmiit.']);
- return xlsxBlob(rows,[22,14,48,8,9,6,6,6,9,12,7,30],'Massalaskenta');
+ return xlsxBlob(rows,[18,10,34,7,8,6,6,6,8,10,7,28],'Massalaskenta',[2,11],3);
 }
 async function buildDemoXlsx(p){
  const rooms=sortRooms(await by('rooms','projectId',p.id));
  const fnd=(await by('findings','projectId',p.id)).filter(f=>f.kind==='purku').sort((a,b)=>a.created-b.created);
  const rows=[{bold:1,cells:[p.name,'','PURKUMATERIAALIEN MÄÄRÄLUETTELO']},[[p.address,p.date].filter(Boolean).join(' · ')],
-  {bold:1,cells:['Tila tai kerros','Materiaali','Määrä','Yksikkö','Käsittely','Rakenneosa','Huomiot']},[]];
+  {head:1,cells:['Tila tai kerros','Materiaali','Määrä','Yksikkö','Käsittely','Rakenneosa','Huomiot']},[]];
  for(const fl of [...new Set(rooms.map(r=>r.floor||''))]){
   const rs=rooms.filter(r=>(r.floor||'')===fl);if(!fnd.some(f=>rs.some(r=>r.id===f.roomId)))continue;
   rows.push({bold:1,cells:[(fl||'Rakennus').toUpperCase()]});
@@ -715,7 +715,7 @@ async function buildDemoXlsx(p){
  const tot={};for(const f of fnd){const k=f.material+'|'+f.unit+'|'+(f.treat||'');tot[k]=tot[k]||{m:f.material,u:f.unit,t:f.treat||'',q:0};tot[k].q+=Number(f.qty)||0}
  rows.push({bold:1,cells:['','YHTEENSÄ']},{bold:1,cells:['','Materiaali','Määrä','Yksikkö','Käsittely']});
  for(const t of Object.values(tot).sort((a,b)=>a.m.localeCompare(b.m,'fi')))rows.push(['',t.m,Math.round(t.q*100)/100,t.u,t.t]);
- return xlsxBlob(rows,[22,30,9,8,18,12,30],'Purkumateriaalit');
+ return xlsxBlob(rows,[18,26,8,7,16,10,28],'Purkumateriaalit',[1,6],3);
 }
 async function downloadDemo(p){toast('Kootaan taulukkoa…');download(await buildDemoXlsx(p),safe(p.name)+'_purkumateriaalit.xlsx')}
 async function downloadMass(p){toast('Kootaan taulukkoa…');download(await buildMassXlsx(p),safe(p.name)+'_massalaskenta.xlsx')}
@@ -764,7 +764,7 @@ function settings(){
   if(!a.length||!d.length)return toast('Lista on tyhjä');MATERIALS=a;saveMaterials(a);DEMO=d;CHECK=s.querySelector('#mck').value;localStorage.setItem('checklist',CHECK);localStorage.setItem('demoMaterials2',JSON.stringify(d));s.remove();toast('Tallennettu')};
  s.querySelector('#mreset').onclick=()=>{localStorage.removeItem('materials2');localStorage.removeItem('demoMaterials2');localStorage.removeItem('checklist');CHECK=DEFAULT_CHECK;MATERIALS=DEFAULT_MATERIALS;DEMO=DEFAULT_DEMO;s.remove();toast('Oletukset palautettu')};
  if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(async e=>{const per=navigator.storage.persisted?await navigator.storage.persisted():false;
-  s.querySelector('#stor').innerHTML=`Tallennustilaa käytössä ${(e.usage/1048576).toFixed(1)} Mt / ${(e.quota/1073741824).toFixed(1)} Gt.<br>Pysyvä tallennus: ${per?'kyllä':'ei (vie ZIP-varmuuskopio säännöllisesti)'}<br>Versio 0.6.2`});
+  s.querySelector('#stor').innerHTML=`Tallennustilaa käytössä ${(e.usage/1048576).toFixed(1)} Mt / ${(e.quota/1073741824).toFixed(1)} Gt.<br>Pysyvä tallennus: ${per?'kyllä':'ei (vie ZIP-varmuuskopio säännöllisesti)'}<br>Versio 0.6.3`});
 }
 
 /* ====== PIN-lukko (estää avaamisen, ei salaa tallennettuja tietoja) ====== */
