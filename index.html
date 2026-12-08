@@ -330,7 +330,7 @@ async function viewHome(){
 }
 /* Kohdetyyppipohjat: yleisimmät tilanimet pikavalinnoiksi (oletuksia, Antti voi tarkentaa) */
 const ROOM_TEMPLATES={
- 'Asuinkerrostalo':['Eteinen','Keittiö','Olohuone','Makuuhuone','Kylpyhuone','WC','Sauna','Vaatehuone','Parveke','Porraskäytävä','Kellarivarasto','Väestönsuoja','Pesutupa','Kuivaushuone','Lämmönjakohuone','Ullakko'],
+ 'Asuinkerrostalo':['Eteinen','Keittiö','Olohuone','Makuuhuone','Makuuhuone 2','Työhuone','Kylpyhuone','WC','Sauna','Vaatehuone','Komero','Parveke','Porraskäytävä','Kellarivarasto','Väestönsuoja','Pesutupa','Kuivaushuone','Lämmönjakohuone','Ullakko'],
  'Rivitalo':['Eteinen','Keittiö','Olohuone','Makuuhuone','Kylpyhuone','WC','Sauna','Kodinhoitohuone','Vaatehuone','Ulkovarasto','Tekninen tila','Ullakko'],
  'Omakotitalo / rintamamiestalo':['Eteinen','Tuulikaappi','Keittiö','Olohuone','Kamari','Makuuhuone','Kylpyhuone','WC','Sauna','Pesuhuone','Kodinhoitohuone','Portaikko','Kellari','Lämmityshuone / kattilahuone','Öljysäiliöhuone','Ullakko','Kuisti','Autotalli'],
  'Koulu':['Luokkahuone','Käytävä','Aula','Ruokasali','Keittiö','Opettajainhuone','Kanslia','Liikuntasali','Pukuhuone','Pesuhuone','WC','Teknisen työn luokka','Kotitalousluokka','Siivouskomero','Varasto','IV-konehuone','Porrashuone'],
@@ -338,6 +338,19 @@ const ROOM_TEMPLATES={
  'Toimisto / liike':['Aula','Toimisto','Neuvotteluhuone','Avotoimisto','Taukotila','Keittiö','WC','Siivouskomero','Arkisto','Varasto','Myymälä','Tekninen tila','Porrashuone'],
  'Muu':[],
 };
+const ALL_ROOMS=[
+ {g:'Asuin- ja oleskelutilat',r:['Eteinen','Tuulikaappi','Olohuone','Makuuhuone','Lastenhuone','Työhuone','Kamari','Ruokailutila','Kirjasto','Takkahuone','Harrastetila','Käytävä','Aula','Portaikko','Porrashuone']},
+ {g:'Keittiöt',r:['Keittiö','Avokeittiö','Keittokomero','Jakelukeittiö','Ruokasali','Taukotila']},
+ {g:'Märkätilat',r:['Kylpyhuone','WC','Sauna','Pesuhuone','Suihkuhuone','Kodinhoitohuone','Pukuhuone','Kuraeteinen','Siivouskomero','Pesutupa','Kuivaushuone','Allastila']},
+ {g:'Varastot',r:['Varasto','Komero','Vaatehuone','Kellarivarasto','Ullakkovarasto','Liinavaatevarasto','Arkisto','Polkupyörävarasto','Ulkoiluvälinevarasto']},
+ {g:'Tekniset tilat',r:['Tekninen tila','Lämmönjakohuone','Kattilahuone','Lämmityshuone','Öljysäiliöhuone','IV-konehuone','Sähköpääkeskus','Sähkötila','Hissikonehuone','Väestönsuoja','Vesimittaritila','Kylmiö']},
+ {g:'Koulu, päiväkoti, toimisto',r:['Luokkahuone','Ryhmähuone','Lepohuone','Leikkihuone','Liikuntasali','Opettajainhuone','Kanslia','Terveydenhoitaja','Toimisto','Avotoimisto','Neuvotteluhuone','Odotustila','Myymälä']},
+ {g:'Ulko- ja lisätilat',r:['Parveke','Terassi','Kuisti','Lasikuisti','Autotalli','Autokatos','Ulkovarasto','Puuvaja','Saunarakennus','Kellari','Ullakko','Vintti']},
+];
+const roomChips=list=>list.map(n=>`<button class="chip rsn">${esc(n)}</button>`).join('');
+function roomPicker(btype){const t=ROOM_TEMPLATES[btype]||[];
+ return (t.length?`<div class="mut" style="margin:4px 0">${esc(btype)}</div><div class="chips">${roomChips(t)}</div>`:'')+
+  `<details ${t.length?'':'open'} style="margin-top:8px"><summary style="font-weight:600;padding:6px 0">${t.length?'Kaikki tilatyypit':'Tilatyypit'}</summary>${ALL_ROOMS.map(g=>`<div class="grp">${g.g}</div><div class="chips">${roomChips(g.r)}</div>`).join('')}</details>`}
 const FLOOR_TEMPLATES={'Omakotitalo / rintamamiestalo':['Kellari','1. krs','Yläkerta','Ullakko','Ulko']};
 const INFO=[{k:'year',l:'Rakennusvuosi',t:'number',ph:'esim. 1972'},{k:'btype',l:'Rakennustyyppi',opts:Object.keys(ROOM_TEMPLATES)},{k:'floors',l:'Kerrosluku',t:'number'},{k:'renov',l:'Aiemmat korjaukset',ph:'esim. 1995 putkiremontti, 2008 ikkunat'},{k:'scope',l:'Hanke / kartoituksen laajuus',ph:'esim. linjasaneeraus, purku, märkätilaremontti'},{k:'contact',l:'Yhteyshenkilö / avaimet'},{k:'prev',l:'Aiemmat kartoitukset ja lähtöaineisto'},{k:'info',l:'Muut huomiot',area:1}];
 function infoFields(p,skip=[]){return INFO.filter(f=>!skip.includes(f.k)).map(f=>`<label>${f.l}</label>`+(f.opts?`<div class="chips" data-info="${f.k}">${f.opts.map(o=>`<button class="chip ${p[f.k]===o?'on':''}">${o}</button>`).join('')}</div>`:f.area?`<textarea data-info="${f.k}">${esc(p[f.k]||'')}</textarea>`:`<input data-info="${f.k}" ${f.t?`type="${f.t}" inputmode="numeric"`:''} value="${esc(p[f.k]||'')}" placeholder="${esc(f.ph||'')}">`)).join('')}
@@ -398,13 +411,14 @@ async function bulkRooms(p,rooms){
   <textarea id="bl" style="min-height:180px" placeholder="1. krs / 101 Eteinen&#10;1. krs / 102 Keittiö / 12,5&#10;2. krs / 201 Makuuhuone"></textarea>
   <div class="mut">Muoto: <i>kerros / nimi / ala m²</i> – kerros ja ala ovat valinnaisia.</div></div>
   ${p.type==='paikalla'&&!rooms.length?'<div class="mut">Valitse rakennusosat, joille tehdään omat kohdat. Huoneet lisäät kierroksella napista "+ Tila".</div>':''}
+  <label>Huoneet (valitse useita, tulevat ilman kerrosta)</label><div id="bi">${roomPicker(p.btype)}</div>
   <label>Rakennusosat (omat kohdat)</label><div class="chips" id="bp">${BUILDING_PARTS.map(n=>`<button class="chip ${have.has(n)?'':'on'}" ${have.has(n)?'disabled style="opacity:.4"':''}>${n}</button>`).join('')}</div>
   <div class="btns"><button data-x>Peruuta</button><button class="pri" data-ok>Lisää tilat</button></div>`);
- s.querySelectorAll('#bp .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+ s.querySelectorAll('#bp .chip, #bi .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
  s.querySelector('[data-x]').onclick=()=>s.remove();
  s.querySelector('[data-ok]').onclick=async()=>{
   const names=s.querySelector('#bl').value.split('\n').map(x=>x.replace(/^[\s\-•*]+/,'').trim()).filter(Boolean)
-   .concat([...s.querySelectorAll('#bp .chip.on')].map(b=>b.textContent));
+   .concat([...new Set([...s.querySelectorAll('#bi .chip.on')].map(b=>b.textContent))]).concat([...s.querySelectorAll('#bp .chip.on')].map(b=>b.textContent));
   let o=rooms.length?Math.max(...rooms.map(r=>r.order))+1:0,n=0;
   for(const line of names){const parts=BUILDING_PARTS.includes(line)?[line]:line.split('/').map(x=>x.trim()).filter(Boolean);let floor='',name=line,area='';
    if(parts.length>1){let last=parts[parts.length-1].replace(/m²|m2/i,'').trim().replace(',','.');if(parts.length>2&&!isNaN(parseFloat(last))&&/^[\d.]+$/.test(last)){area=Number(last);parts.pop()}
@@ -431,20 +445,20 @@ const roomSize=r=>[r.area?fmt(r.area)+' m²':'',r.height?'h '+fmt(r.height)+' m'
 function newRoom(p,rooms){return roomSheet(p,rooms,null)}
 function roomSheet(p,rooms,r){
  const isNew=!r;
- const lastFloor=isNew&&rooms.length?[...rooms].sort((a,b)=>b.created-a.created)[0].floor||'':'';
+ const lastFloor=isNew?(([...rooms].filter(x=>x.floor&&x.floor!=='Ulko').sort((a,b)=>b.created-a.created)[0]||{}).floor||''):'';
  r=r?{...r}:{id:uid(),projectId:p.id,name:'',floor:lastFloor,area:'',height:'',order:rooms.length?Math.max(...rooms.map(r=>r.order))+1:0,created:Date.now()};
  const s=sheet(`<h2>${isNew?'Uusi tila':'Muokkaa tilaa'}</h2>
   <label>Kerros</label><div class="chips" id="rf">${(FLOOR_TEMPLATES[p.btype]||FLOORS).map(f=>`<button class="chip ${r.floor===f?'on':''}">${f}</button>`).join('')}</div>
   <input id="rfi" style="margin-top:6px" value="${esc(r.floor||'')}" placeholder="tai kirjoita, esim. B-porras 2. krs">
-  <label>Tilan nimi</label><div class="chips" id="rs">${((ROOM_TEMPLATES[p.btype]||[]).length?ROOM_TEMPLATES[p.btype]:ROOM_SUGGEST).map(n=>`<button class="chip">${n}</button>`).join('')}</div>
-  <input id="rn" style="margin-top:6px" value="${esc(r.name)}" placeholder="esim. Keittiö tai huone 104">
+  <label>Tilan nimi</label><input id="rn" value="${esc(r.name)}" placeholder="valitse alta tai kirjoita, esim. huone 104">
+  <div id="rs" style="margin-top:6px">${roomPicker(p.btype)}</div>
   <label>Koko (valinnainen)</label>
   <div class="row" style="gap:6px"><input id="ra" type="text" inputmode="decimal" value="${esc(r.area)}" placeholder="pinta-ala m²" style="font-size:20px"><input id="rh" type="text" inputmode="decimal" value="${esc(r.height)}" placeholder="korkeus m"></div>
   <div class="btns"><button data-x>Peruuta</button><button class="pri" data-ok>${isNew?'Lisää ja avaa':'Tallenna'}</button></div>`);
  const fi=s.querySelector('#rfi'),inp=s.querySelector('#rn'),ra=s.querySelector('#ra');
  s.querySelectorAll('#rf .chip').forEach(b=>b.onclick=()=>{fi.value=b.textContent;s.querySelectorAll('#rf .chip').forEach(x=>x.classList.toggle('on',x===b))});
  fi.oninput=()=>s.querySelectorAll('#rf .chip').forEach(x=>x.classList.toggle('on',x.textContent===fi.value));
- s.querySelectorAll('#rs .chip').forEach(b=>b.onclick=()=>{const fl=fi.value.trim();let n=b.textContent,k=2;while(rooms.some(x=>x.id!==r.id&&x.name===n&&(x.floor||'')===fl))n=b.textContent+' '+k++;inp.value=n});
+ s.querySelectorAll('#rs .chip').forEach(b=>b.onclick=()=>{s.querySelectorAll('#rs .chip').forEach(x=>x.classList.toggle('on',x===b));const fl=fi.value.trim();let n=b.textContent,k=2;while(rooms.some(x=>x.id!==r.id&&x.name===n&&(x.floor||'')===fl))n=b.textContent+' '+k++;inp.value=n});
  s.querySelector('[data-x]').onclick=()=>s.remove();
  const num=v=>{v=String(v).replace(',','.').trim();return v===''?'':Number(v)};
  const ok=async()=>{const n=inp.value.trim();if(!n){toast('Anna tilan nimi');return}
@@ -750,7 +764,7 @@ function settings(){
   if(!a.length||!d.length)return toast('Lista on tyhjä');MATERIALS=a;saveMaterials(a);DEMO=d;CHECK=s.querySelector('#mck').value;localStorage.setItem('checklist',CHECK);localStorage.setItem('demoMaterials2',JSON.stringify(d));s.remove();toast('Tallennettu')};
  s.querySelector('#mreset').onclick=()=>{localStorage.removeItem('materials2');localStorage.removeItem('demoMaterials2');localStorage.removeItem('checklist');CHECK=DEFAULT_CHECK;MATERIALS=DEFAULT_MATERIALS;DEMO=DEFAULT_DEMO;s.remove();toast('Oletukset palautettu')};
  if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(async e=>{const per=navigator.storage.persisted?await navigator.storage.persisted():false;
-  s.querySelector('#stor').innerHTML=`Tallennustilaa käytössä ${(e.usage/1048576).toFixed(1)} Mt / ${(e.quota/1073741824).toFixed(1)} Gt.<br>Pysyvä tallennus: ${per?'kyllä':'ei (vie ZIP-varmuuskopio säännöllisesti)'}<br>Versio 0.6.1`});
+  s.querySelector('#stor').innerHTML=`Tallennustilaa käytössä ${(e.usage/1048576).toFixed(1)} Mt / ${(e.quota/1073741824).toFixed(1)} Gt.<br>Pysyvä tallennus: ${per?'kyllä':'ei (vie ZIP-varmuuskopio säännöllisesti)'}<br>Versio 0.6.2`});
 }
 
 /* ====== PIN-lukko (estää avaamisen, ei salaa tallennettuja tietoja) ====== */
