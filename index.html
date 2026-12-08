@@ -164,6 +164,7 @@ const DEFAULT_DEMO = [
  ]},
 ];
 const TREAT=['Uudelleenkäyttö','Kierrätys','Energiahyöty','Loppusijoitus','Vaarallinen jäte'];
+const SURVEYS=[{n:'Asbesti- ja haitta-ainekartoitus',k:['haitta'],out:'massalaskentataulukko (Excel)'},{n:'Purkukartoitus',k:['purku'],out:'purkumateriaalien määräluettelo (Excel)'},{n:'Molemmat',k:['haitta','purku'],out:'molemmat taulukot'}];
 const KINDS=[{k:'haitta',n:'Asbesti- ja haitta-aine'},{k:'purku',n:'Purkukartoitus'}];
 const pkinds=p=>p&&p.kinds&&p.kinds.length?p.kinds:['haitta'];
 const STATES = [
@@ -277,8 +278,8 @@ const PTYPES=[{k:'piirustus',n:'Piirustuksista',d:'Tilaluettelo liitetään valm
 function newProject(){
  let type='paikalla';
  const s=sheet(`<h2>Uusi kohde</h2>
-  <label>Kartoitus (voi valita molemmat)</label><div class="chips" id="pk">${KINDS.map(k=>`<button class="chip ${k.k==='haitta'?'on':''}" data-kk="${k.k}">${k.n}</button>`).join('')}</div>
-  <label>Kohteen tyyppi</label><div class="mat" id="pt">${PTYPES.map(t=>`<button data-k="${t.k}" class="${t.k===type?'on':''}">${t.n}<small>${t.d}</small></button>`).join('')}</div>
+  <label style="font-size:16px;color:var(--ink);font-weight:600;margin-top:4px">1. Mitä kartoitetaan?</label><div class="mat" id="pk" style="grid-template-columns:1fr">${SURVEYS.map((k,i)=>`<button data-sv="${i}" class="${i===0?'on':''}"><b>${k.n}</b><small>Tulos: ${k.out}</small></button>`).join('')}</div>
+  <label>2. Lähtötiedot: onko piirustuksia?</label><div class="mat" id="pt">${PTYPES.map(t=>`<button data-k="${t.k}" class="${t.k===type?'on':''}">${t.n}<small>${t.d}</small></button>`).join('')}</div>
   ${infoFields({},['year','floors','renov','scope','contact','prev','info']).replace('Rakennustyyppi','Rakennustyyppi (antaa tilanimet pikavalinnoiksi)')}
   <label>Kohteen nimi</label><input id="p1" placeholder="esim. As Oy Esimerkki, A 12">
   <label>Osoite</label><input id="p2"><label>Tilaaja</label><input id="p3">
@@ -286,11 +287,11 @@ function newProject(){
   <details style="margin-top:12px"><summary style="font-weight:600;padding:8px 0">Lähtötiedot (valinnainen)</summary>${infoFields({},['btype'])}</details>
   <div class="btns"><button data-x>Peruuta</button><button class="pri" data-ok>Luo kohde</button></div>`);
  bindInfo(s);
- s.querySelectorAll('#pk .chip').forEach(b=>b.onclick=()=>b.classList.toggle('on'));
+ let sv=0;s.querySelectorAll('#pk button').forEach(b=>b.onclick=()=>{sv=+b.dataset.sv;s.querySelectorAll('#pk button').forEach(x=>x.classList.toggle('on',x===b))});
  s.querySelectorAll('#pt button').forEach(b=>b.onclick=()=>{type=b.dataset.k;s.querySelectorAll('#pt button').forEach(x=>x.classList.toggle('on',x===b))});
  s.querySelector('[data-x]').onclick=()=>s.remove();
  s.querySelector('[data-ok]').onclick=async()=>{const v=['#p1','#p2','#p3','#p4'].map(i=>s.querySelector(i).value.trim());if(!v[0]){toast('Anna kohteen nimi');return}
-  const kinds=[...s.querySelectorAll('#pk .on')].map(b=>b.dataset.kk);if(!kinds.length){toast('Valitse kartoituksen laji');return}
+  const kinds=SURVEYS[sv].k;
   const p={id:uid(),type,kinds,name:v[0],address:v[1],client:v[2],date:v[3],created:Date.now()};readInfo(s,p);
   await put('projects',p);s.remove();location.hash='#/p/'+p.id;setTimeout(()=>bulkRooms(p,[]),300)};
 }
@@ -515,8 +516,8 @@ async function viewSummary(id){
  ${kinds.includes('haitta')?`<div class="grp">Haitta-ainemateriaalit</div><div class="card">${rows.length?`<table><tr><th>Materiaali</th><th>Tila</th><th class="n">Määrä</th></tr>${rows.map(r=>`<tr><td>${esc(r.m)}</td><td class="mut">${[...r.st].join(', ')}</td><td class="n"><b>${fmt(r.q)}</b> ${esc(r.u)}</td></tr>`).join('')}</table><div class="mut" style="margin-top:6px">Ei sisällä havaintoja, joiden tila on "Ei haitta-ainetta".</div>`:'<div class="mut">Ei havaintoja.</div>'}</div>`:''}
  ${kinds.includes('purku')?`<div class="grp">Purkumateriaalit</div><div class="card">${drows.length?`<table><tr><th>Materiaali</th><th>Käsittely</th><th class="n">Määrä</th></tr>${drows.map(r=>`<tr><td>${esc(r.m)}</td><td class="mut">${[...r.st].join(', ')}</td><td class="n"><b>${fmt(r.q)}</b> ${esc(r.u)}</td></tr>`).join('')}</table>`:'<div class="mut">Ei purkumateriaaleja.</div>'}</div>`:''}
  <div class="grp">Tiloittain</div>${rooms.map(r=>{const fs=fnd.filter(f=>f.roomId===r.id);return `<div class="card"><div class="ttl">${esc(roomLabel(r))}</div>${roomSize(r)?`<div class="mut">${roomSize(r)}</div>`:''}${fs.length?`<table>${fs.map(f=>`<tr><td>${esc(fname(f))}${f.part?`<div class="mut">${esc(f.part)}</div>`:''}</td><td>${badge(f)}${f.sampleId?`<div class="mut">${esc(f.sampleId)}</div>`:''}</td><td class="n">${f.qty!==''&&f.qty!=null?fmt(f.qty)+' '+esc(f.unit):'–'}</td></tr>`).join('')}</table>`:'<div class="mut">Ei havaintoja</div>'}</div>`}).join('')}
- ${pkinds(p).includes('haitta')?'<button class="pri" style="width:100%;margin-bottom:8px" id="mass">Massalaskentataulukko (Excel)</button>':''}<div class="row" style="gap:6px"><button class="grow" id="csv">Jaa CSV</button><button class="grow pri" id="zip">Vie ZIP (kuvat + CSV)</button></div>`;
- $('#csv').onclick=()=>shareCsv(p);const mb=$('#mass');if(mb)mb.onclick=()=>downloadMass(p);
+ ${pkinds(p).includes('haitta')?'<button class="pri" style="width:100%;margin-bottom:8px" id="mass">Massalaskentataulukko (Excel)</button>':''}${pkinds(p).includes('purku')?'<button class="pri" style="width:100%;margin-bottom:8px" id="demo">Purkumateriaalit (Excel)</button>':''}<div class="row" style="gap:6px"><button class="grow" id="csv">Jaa CSV</button><button class="grow pri" id="zip">Vie ZIP (kuvat + CSV)</button></div>`;
+ $('#csv').onclick=()=>shareCsv(p);const mb=$('#mass');if(mb)mb.onclick=()=>downloadMass(p);const db2=$('#demo');if(db2)db2.onclick=()=>downloadDemo(p);
  $('#zip').onclick=()=>exportZip(p);
  fab([]);
 }
@@ -582,7 +583,7 @@ function xlsxBlob(rows,widths,sheetName){
 }
 async function buildMassXlsx(p){
  const rooms=sortRooms(await by('rooms','projectId',p.id));
- const fnd=(await by('findings','projectId',p.id)).filter(f=>f.kind!=='purku'&&f.state!=='ei').sort((a,b)=>a.created-b.created);
+ const fnd=(await by('findings','projectId',p.id)).filter(f=>f.kind!=='purku').sort((a,b)=>a.created-b.created);
  const rows=[{bold:1,cells:[p.name,'','MASSALASKENTATAULUKKO']},[[p.address,p.date].filter(Boolean).join(' · ')],
   {bold:1,cells:['Tila tai kerros','Piirustusmerkinnät','Asbestin esiintyminen rakenteissa','Määrä','Näytenro','Tulos','Laatu','Kunto','Pölyävyys','Toimenpide-ehdotus','Yksikkö','Huomiot']},[]];
  const floors=[...new Set(rooms.map(r=>r.floor||''))];
@@ -600,9 +601,26 @@ async function buildMassXlsx(p){
  const tot={};for(const f of fnd){const k=(f.code||fname(f))+'|'+f.unit;tot[k]=tot[k]||{c:f.code||'',d:f.desc||(f.code?(MATERIALS.flatMap(g=>g.items).find(m=>m.c===f.code)||{}).d:'')||f.material,q:0,u:f.unit};tot[k].q+=Number(f.qty)||0}
  rows.push([],{bold:1,cells:['','KAIKKI KERROKSET YHTEENSÄ']});
  for(const t of Object.values(tot).sort((a,b)=>a.c.localeCompare(b.c,'fi')))rows.push([t.c,t.d,Math.round(t.q*100)/100,t.u]);
- rows.push([],['Sisältää K-tulokset sekä oletetut ja tulosta odottavat rakenteet. E-tulokset on jätetty pois.']);
+ rows.push([],['Taulukossa ovat kaikki kartoituksessa kirjatut rakenteet. Poista asbestittomat (E), kun laboratoriotulokset ovat valmiit.']);
  return xlsxBlob(rows,[22,14,48,8,9,6,6,6,9,12,7,30],'Massalaskenta');
 }
+async function buildDemoXlsx(p){
+ const rooms=sortRooms(await by('rooms','projectId',p.id));
+ const fnd=(await by('findings','projectId',p.id)).filter(f=>f.kind==='purku').sort((a,b)=>a.created-b.created);
+ const rows=[{bold:1,cells:[p.name,'','PURKUMATERIAALIEN MÄÄRÄLUETTELO']},[[p.address,p.date].filter(Boolean).join(' · ')],
+  {bold:1,cells:['Tila tai kerros','Materiaali','Määrä','Yksikkö','Käsittely','Rakenneosa','Huomiot']},[]];
+ for(const fl of [...new Set(rooms.map(r=>r.floor||''))]){
+  const rs=rooms.filter(r=>(r.floor||'')===fl);if(!fnd.some(f=>rs.some(r=>r.id===f.roomId)))continue;
+  rows.push({bold:1,cells:[(fl||'Rakennus').toUpperCase()]});
+  for(const r of rs){let first=true;for(const f of fnd.filter(f=>f.roomId===r.id)){rows.push([first?r.name:'',f.material,f.qty===''||f.qty==null?'':Number(f.qty),f.unit||'',f.treat||'',f.part||'',f.notes||'']);first=false}}
+  rows.push([]);
+ }
+ const tot={};for(const f of fnd){const k=f.material+'|'+f.unit+'|'+(f.treat||'');tot[k]=tot[k]||{m:f.material,u:f.unit,t:f.treat||'',q:0};tot[k].q+=Number(f.qty)||0}
+ rows.push({bold:1,cells:['','YHTEENSÄ']},{bold:1,cells:['','Materiaali','Määrä','Yksikkö','Käsittely']});
+ for(const t of Object.values(tot).sort((a,b)=>a.m.localeCompare(b.m,'fi')))rows.push(['',t.m,Math.round(t.q*100)/100,t.u,t.t]);
+ return xlsxBlob(rows,[22,30,9,8,18,12,30],'Purkumateriaalit');
+}
+async function downloadDemo(p){toast('Kootaan taulukkoa…');download(await buildDemoXlsx(p),safe(p.name)+'_purkumateriaalit.xlsx')}
 async function downloadMass(p){toast('Kootaan taulukkoa…');download(await buildMassXlsx(p),safe(p.name)+'_massalaskenta.xlsx')}
 async function exportZip(p){
  toast('Kootaan ZIP-tiedostoa…');
@@ -611,6 +629,7 @@ async function exportZip(p){
  const pn=photoNames(rooms,photos);
  const entries=[{name:safe(p.name)+'_havainnot.csv',data:await buildCsv(p)}];
  if(pkinds(p).includes('haitta'))entries.push({name:safe(p.name)+'_massalaskenta.xlsx',data:await buildMassXlsx(p)});
+ if(pkinds(p).includes('purku'))entries.push({name:safe(p.name)+'_purkumateriaalit.xlsx',data:await buildDemoXlsx(p)});
  for(const x of photos)if(pn[x.id])entries.push({name:'kuvat/'+pn[x.id],data:x.blob});
  entries.push({name:'varmuuskopio.json',data:JSON.stringify({version:1,exported:new Date().toISOString(),project:p,rooms,findings:fnd,photos:photos.map(x=>({id:x.id,roomId:x.roomId,caption:x.caption,findingId:x.findingId,created:x.created,file:'kuvat/'+pn[x.id]}))},null,1)});
  const zip=await makeZip(entries);
@@ -646,7 +665,7 @@ function settings(){
   if(!a.length||!d.length)return toast('Lista on tyhjä');MATERIALS=a;saveMaterials(a);DEMO=d;localStorage.setItem('demoMaterials2',JSON.stringify(d));s.remove();toast('Tallennettu')};
  s.querySelector('#mreset').onclick=()=>{localStorage.removeItem('materials2');localStorage.removeItem('demoMaterials2');MATERIALS=DEFAULT_MATERIALS;DEMO=DEFAULT_DEMO;s.remove();toast('Oletukset palautettu')};
  if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(async e=>{const per=navigator.storage.persisted?await navigator.storage.persisted():false;
-  s.querySelector('#stor').innerHTML=`Tallennustilaa käytössä ${(e.usage/1048576).toFixed(1)} Mt / ${(e.quota/1073741824).toFixed(1)} Gt.<br>Pysyvä tallennus: ${per?'kyllä':'ei (vie ZIP-varmuuskopio säännöllisesti)'}<br>Versio 0.4`});
+  s.querySelector('#stor').innerHTML=`Tallennustilaa käytössä ${(e.usage/1048576).toFixed(1)} Mt / ${(e.quota/1073741824).toFixed(1)} Gt.<br>Pysyvä tallennus: ${per?'kyllä':'ei (vie ZIP-varmuuskopio säännöllisesti)'}<br>Versio 0.5`});
 }
 
 /* ====== PIN-lukko (estää avaamisen, ei salaa tallennettuja tietoja) ====== */
