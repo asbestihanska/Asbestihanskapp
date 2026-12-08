@@ -136,7 +136,78 @@ const DEFAULT_MATERIALS = [
   {c:'PCB-M', n:'PCB-maali', u:'m²', a:'PCB', d:'PCB-yhdisteitä sisältävä maali tai pinnoite.'},
   {c:'PB-M', n:'Lyijymaali', u:'m²', a:'lyijy', d:'Lyijyä sisältävä maali.'},
  ]},
+ {g:'POP-jätteet (YM:n POP-jätteen tunnistusopas 2023:1)', p:'', items:[
+  {c:'POP-S', n:'Element-, ikkuna-, ovisaumat', u:'jm', a:'PCB (1950–70-l.), SCCP (1960–90-l.)', d:'Betonielementtien sekä ikkunoiden ja ovien saumausmassat, mahdollinen POP-jäte (PCB/SCCP).'},
+  {c:'POP-EPS', n:'EPS- / XPS-eriste', u:'m²', a:'HBCDD (1960–2017)', d:'EPS- ja XPS-eristeet (ei routaeristeet), mahdollinen POP-jäte (HBCDD).'},
+  {c:'POP-M', n:'Muovieristeet, läpiviennit, IV-kanavat', u:'m²', a:'BDE (1970–2020)', d:'Muut muovipohjaiset materiaalit (eristeet, äänieristeet, kaapeliläpiviennit, IV-kanavat), mahdollinen POP-jäte (BDE).'},
+  {c:'POP-SÄ', n:'Sähkölaitteiden muoviosat, kaapelit', u:'erä', a:'BDE, HBCDD, SCCP (PVC ennen 2013)', d:'Rakennusten sähkö- ja elektroniikkalaitteiden muoviosat (kaapelit, kytkentärasiat), mahdollinen POP-jäte.'},
+  {c:'POP-P', n:'Maalit, pinnoitteet, liimat', u:'m²', a:'PCB (1950–70-l.), SCCP, decaBDE', d:'Maalit, pinnoitteet, lattia- ja betonipinnoitteet, liimat, mahdollinen POP-jäte.'},
+  {c:'POP-B', n:'Betoni PCB-saumojen vieressä', u:'m²', a:'PCB', d:'PCB-saumojen viereinen betoni, johon PCB on voinut imeytyä.'},
+ ]},
 ];
+/* Muistilista: tilatyypin mukaan tutkittavat rakenteet. Oletus perustuu RT 18-11245 ja TTL:n aineistoon, Antti muokkaa asetuksista.
+   Muoto: "# Otsikko ; avainsana, avainsana" ja rivit "LYHENNE ; mitä tarkistetaan". Ilman avainsanoja = kaikki tilat. */
+const DEFAULT_CHECK=`# Kaikki tilat
+L-T ; Lattiatasoite ja oikaisulaastit
+S-T ; Seinätasoitteet (myös korjauskohdat)
+K-T ; Kattotasoite / ruiskutasoite
+IV-T ; IV-venttiilien ja kanavien liitokset, tiivisteet
+SJ ; Vanhat sähköjohdot, kytkentärasiat, sähkötaulun levyt
+# Märkätilat ; kylpy, wc, sauna, pesu, kodinhoito, puku, suihku
+L-L ; Lattialaatoituksen kiinnityslaasti ja saumat
+S-L ; Seinälaatoituksen kiinnityslaasti ja saumat
+B-S ; Vedeneristys, bitumisively laatoituksen alla
+L-M ; Muovimatto ja sen liima
+AEP ; Putkieristeet, pystyviemärit ja niiden kotelot
+# Keittiöt ; keittiö
+L-F ; Vinyylilaatat (myös kaappien alla)
+L-FP ; Vinyylilaatan liima
+L-M ; Muovimatto ja liima
+S-L ; Välitilan laatoitus ja liima
+ASL ; Levyt kaappien ja lieden takana
+# Asuin- ja oleskelutilat ; olohuone, makuuhuone, kamari, luokka, ryhmä, toimisto, lepo, sali, leikki, neuvottelu, opettaja, kanslia
+L-F ; Vinyylilaatat
+L-FP ; Vinyylilaatan liima
+L-M ; Muovimatto ja liima
+L-K ; Parketin / lattiapäällysteen liima
+PIKI ; Musta liima vanhan päällysteen alla
+AKU ; Akustiikkalevyt alakatossa
+# Eteis- ja kulkutilat ; eteinen, tuulikaappi, käytävä, aula, porras, portaikko
+L-F ; Vinyylilaatat ja liima
+L-M ; Muovimatto, porrasmatot ja liima
+APO ; Palo-ovet ja luukut
+# Tekniset tilat ; tekninen, lämmönjako, kattila, lämmitys, konehuone, öljy, sähkö, väestönsuoja
+AEP ; Putkieristeet, mutkat, haarat ja venttiilit
+IV-T ; Laippatiivisteet, punokset, kitit
+A-KAN ; Asbestisementtikanavat
+APO ; Palo-ovet ja tarkastusluukut
+MGL ; Magnesiamassa lattiassa
+KRO ; Ruiskutetut eristeet (sininen/harmaa)
+POP-M ; Muoviset IV-kanavat, eristeet ja kaapeliläpiviennit (PUR)
+POP-SÄ ; Kaapelit, kytkentärasiat ja muut sähkölaitteiden muoviosat
+# Kellari ja alapohja ; kellari, alapohja, perustu, sokkeli, varasto
+B-S ; Bitumisively seinissä ja lattiassa
+PAH-T ; Tervapaperit ja -pahvit
+KREO ; Kreosoottipuu, ratapölkyt
+POP-EPS ; EPS/XPS-eristeet sokkelissa ja kellarin seinissä (ei routaeristeet)
+AEP ; Putkieristeet
+# Ullakko ja yläpohja ; ullakko, yläpohja, vintti
+B-K ; Aluskate, bitumihuopa
+A-KAI ; Hormin ympärykset, asbestipahvi
+PAH-T ; Tervapaperit
+# Ulkovaippa ; julkisivu, vesikatto, ikkuna, ovet (ulko), parveke
+ASL ; Kuitusementtilevyt julkisivussa ja räystäissä
+B-K ; Bitumikate ja -huopa
+POP-S ; Elementti-, ikkuna- ja ovisaumat (PCB/SCCP)
+PCB-S ; Ikkunakitit
+POP-EPS ; EPS/XPS-eristeet julkisivussa, sandwich-elementeissä ja katolla
+PB-M ; Vanhat maalipinnat`;
+function parseCheck(t){const gs=[];let cur=null;for(const line of String(t).split('\n')){const x=line.trim();if(!x)continue;
+ if(x.startsWith('#')){const [g,kw]=x.slice(1).split(';').map(y=>(y||'').trim());cur={g,kw:(kw||'').split(',').map(k=>k.trim().toLowerCase()).filter(Boolean),items:[]};gs.push(cur);continue}
+ if(!cur){cur={g:'Kaikki tilat',kw:[],items:[]};gs.push(cur)}
+ const [c,d]=x.split(';').map(y=>(y||'').trim());cur.items.push({c:c.toUpperCase(),d:d||''})}return gs}
+let CHECK=localStorage.getItem('checklist')||DEFAULT_CHECK;
+function checkFor(room){const n=(room.name+' '+(room.floor||'')).toLowerCase();return parseCheck(CHECK).filter(g=>!g.kw.length||g.kw.some(k=>n.includes(k)))}
 const MUU_DESC='Muu asbestipitoinen esine tai tarvike, ks. Massataulukosta tarkempi selitys';
 const LAATU=['V','S'],KUNTO=['A','B','C','D'],POLY=['*','**','***','****'],TOIM=['0','1','2','3','4','5','6'];
 const TOIM_N={'0':'Ei toimenpiteitä','1':'Osastointi','2':'Purkupussi','3':'Kokonaisena','4':'Upotus','5':'Märkäpurku','6':'Muu menetelmä'};
@@ -158,12 +229,17 @@ const DEFAULT_DEMO = [
   {n:'Ikkuna', u:'kpl', a:''},{n:'Ovi', u:'kpl', a:'uudelleenkäyttö'},{n:'Kiintokaluste', u:'kpl', a:''},{n:'Saniteettikaluste', u:'kpl', a:''},
   {n:'Radiaattori', u:'kpl', a:'uudelleenkäyttö'},{n:'Takka / tulisija', u:'kpl', a:''},
  ]},
+ {g:'POP-jätteet', items:[
+  {n:'EPS / XPS-eriste (HBCDD)', u:'m³', a:'pop-jäte (hävitettävä)'},{n:'Saumamassat (PCB/SCCP)', u:'jm', a:'pop-jäte (hävitettävä)'},
+  {n:'Muovieristeet ja -kanavat (BDE)', u:'m³', a:'pop-jäte (hävitettävä)'},{n:'Kaapelit ja sähkölaitteiden muoviosat', u:'kg', a:'pop-jäte (hävitettävä)'},
+  {n:'POP-maalattu / pinnoitettu materiaali', u:'t', a:'pop-jäte (hävitettävä)'},
+ ]},
  {g:'Erityisjätteet', items:[
   {n:'SER (sähkö- ja elektroniikka)', u:'kpl', a:''},{n:'Kylmälaite (F-kaasut)', u:'kpl', a:''},{n:'Loisteputki / elohopea', u:'kpl', a:''},
   {n:'Öljysäiliö', u:'kpl', a:''},{n:'Palovaroitin / akut', u:'kpl', a:''},{n:'Painekyllästetty puu', u:'m³', a:''},
  ]},
 ];
-const TREAT=['Uudelleenkäyttö','Kierrätys','Energiahyöty','Loppusijoitus','Vaarallinen jäte'];
+const TREAT=['Uudelleenkäyttö','Kierrätys','Energiahyöty','Loppusijoitus','Vaarallinen jäte','POP-jäte (hävitettävä)'];
 const SURVEYS=[{n:'Asbesti- ja haitta-ainekartoitus',k:['haitta'],out:'massalaskentataulukko (Excel)'},{n:'Purkukartoitus',k:['purku'],out:'purkumateriaalien määräluettelo (Excel)'},{n:'Molemmat',k:['haitta','purku'],out:'molemmat taulukot'}];
 const KINDS=[{k:'haitta',n:'Asbesti- ja haitta-aine'},{k:'purku',n:'Purkukartoitus'}];
 const pkinds=p=>p&&p.kinds&&p.kinds.length?p.kinds:['haitta'];
@@ -388,6 +464,9 @@ async function viewRoom(id){
   h+=photos.length?'<div class="grid">'+photos.map(x=>`<div class="ph" data-id="${x.id}"><img loading="lazy" src="${blobUrl(x.thumb)}">${x.caption||x.findingId?`<div class="cap">${esc(x.caption||fname(fnd.find(f=>f.id===x.findingId)||{}))}</div>`:''}</div>`).join('')+'</div>'
    :'<div class="empty">Ei kuvia. Ota kuva kameralla.</div>';
  }else{
+  const kinds=pkinds(await get('projects',r.projectId));
+  if(kinds.includes('haitta')){const cg=checkFor(r);const done=new Set(fnd.map(f=>f.code));const cnt=cg.reduce((a,g)=>a+g.items.length,0);
+   if(cnt)h+=`<details class="card" ${fnd.length?'':'open'}><summary style="font-weight:600">Muistilista: tutkittavat (${cg.reduce((a,g)=>a+g.items.filter(i=>done.has(i.c)).length,0)}/${cnt})</summary>${cg.map(g=>`<div class="grp">${esc(g.g)}</div><div class="chips">${g.items.map(i=>`<button class="chip ck ${done.has(i.c)?'on':''}" data-c="${esc(i.c)}" data-d="${esc(i.d)}"><b>${esc(i.c)}</b> ${esc(i.d)}${done.has(i.c)?' ✓':''}</button>`).join('')}</div>`).join('')}<div class="mut" style="margin-top:8px">Napauta kohdetta, niin havainto avautuu valmiiksi täytettynä. Listaa voi muokata ⋮-valikosta.</div></details>`}
   h+=fnd.length?fnd.map(f=>`<div class="card fnd" data-id="${f.id}"><div class="row"><div class="grow"><div class="ttl">${esc(fname(f))}</div><div class="mut">${esc(f.part||'')}${f.sampleId?' · näyte '+esc(f.sampleId):''}${[f.laatu,f.kunto,f.poly,(f.toim||[]).join('/')].filter(Boolean).length?' · '+esc([f.laatu,f.kunto,f.poly,(f.toim||[]).join('/')].filter(Boolean).join(' ')):''}</div></div><div style="text-align:right"><div class="qtyv">${f.qty!=null&&f.qty!==''?fmt(f.qty)+' '+esc(f.unit):'–'}</div>${badge(f)}</div></div>${f.notes?`<div class="mut" style="margin-top:4px">${esc(f.notes)}</div>`:''}${(f.photoIds||[]).filter(i=>pmap[i]).length?'<div class="thumbs">'+f.photoIds.filter(i=>pmap[i]).map(i=>`<img src="${blobUrl(pmap[i].thumb)}">`).join('')+'</div>':''}</div>`).join('')
    :'<div class="empty">Ei havaintoja. Lisää löydetty materiaali napilla.</div>';
  }
@@ -395,6 +474,7 @@ async function viewRoom(id){
  app.innerHTML=h;
  app.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{roomTab=b.dataset.t;route()});
  app.querySelectorAll('.ph').forEach(e=>e.onclick=()=>viewer(photos,photos.findIndex(x=>x.id===e.dataset.id),fnd));
+ app.querySelectorAll('.ck').forEach(b=>b.onclick=()=>findingSheet(r,null,photos,{code:b.dataset.c,note:b.dataset.d}));
  app.querySelectorAll('.fnd').forEach(e=>e.onclick=()=>findingSheet(r,fnd.find(f=>f.id===e.dataset.id),photos));
  $('#eik').onclick=async()=>{r.eik=!r.eik;await put('rooms',r);toast(r.eik?'Merkitty: tilassa ei käyty (EIK)':'EIK-merkintä poistettu');route()};
  $('#ren').onclick=async()=>{roomSheet(await get('projects',r.projectId),await by('rooms','projectId',r.projectId),r)};
@@ -418,9 +498,11 @@ function viewer(photos,i,fnd){
 }
 
 /* Havaintolomake */
-async function findingSheet(room,f,photos){
+async function findingSheet(room,f,photos,preset){
  const isNew=!f;const proj=await get('projects',room.projectId);const kinds=pkinds(proj);
  f=f?{...f}:{id:uid(),roomId:room.id,projectId:room.projectId,kind:kinds[0],treat:'',code:'',desc:'',laatu:'',kunto:'',poly:'',toim:[],material:'',analytes:'',part:'',qty:'',unit:'m²',state:'epaily',sampleId:'',notes:'',photoIds:[],created:Date.now()};
+ if(!f.material&&preset){const m=MATERIALS.flatMap(g=>g.items.map(i=>({...i,p:g.p}))).find(i=>i.c===preset.code);f.kind='haitta';f.code=preset.code;
+  if(m){f.material=m.n;f.desc=m.d;f.unit=m.u;f.analytes=m.a;f.part=m.p||''}else f.material=preset.note||''}
  const pendingFiles=[];
  const s=sheet(`<h2>${isNew?'Uusi havainto':'Muokkaa havaintoa'}</h2>
   ${kinds.length>1?`<div class="tabs" id="fk">${KINDS.map(k=>`<button data-kk="${k.k}" class="${(f.kind||'haitta')===k.k?'on':''}">${k.k==='haitta'?'Haitta-aineet':'Purkumateriaalit'}</button>`).join('')}</div>`:''}
@@ -460,6 +542,7 @@ async function findingSheet(room,f,photos){
  s.querySelectorAll('#fto .chip').forEach(b=>b.onclick=()=>{const t=b.dataset.t;f.toim=(f.toim||[]).includes(t)?f.toim.filter(x=>x!==t):[...(f.toim||[]),t].sort();b.classList.toggle('on',f.toim.includes(t))});
  fc.oninput=()=>{f.code=fc.value.trim().toUpperCase();markSel()};
  drawMats();
+ if(preset)setTimeout(()=>s.querySelector('#fm').scrollIntoView({block:'start'}),50);
  s.querySelectorAll('#fk button').forEach(b=>b.onclick=()=>{f.kind=b.dataset.kk;s.querySelectorAll('#fk button').forEach(x=>x.classList.toggle('on',x===b));drawMats()});
  s.querySelectorAll('#ft .chip').forEach(b=>b.onclick=()=>{f.treat=f.treat===b.textContent?'':b.textContent;s.querySelectorAll('#ft .chip').forEach(x=>x.classList.toggle('on',x.textContent===f.treat))});
  fm.oninput=()=>{f.material=fm.value;markSel()};
@@ -653,6 +736,8 @@ function settings(){
   <div class="mut" style="margin-top:4px">Sovellus kysyy PIN-koodin avattaessa ja kun se on ollut taustalla yli minuutin.</div>
   <label>Haitta-ainemateriaalit (lisätieto = mahdolliset haitta-aineet)</label>
   <textarea id="mt" style="min-height:260px;font-family:monospace;font-size:13px">${esc(matText(MATERIALS))}</textarea>
+  <label>Muistilista tilatyypeittäin (<i># otsikko ; avainsanat tilan nimestä</i>, rivit <i>lyhenne ; mitä tarkistetaan</i>)</label>
+  <textarea id="mck" style="min-height:260px;font-family:monospace;font-size:13px">${esc(CHECK)}</textarea>
   <label>Purkumateriaalit (lisätieto = oletuskäsittely)</label>
   <textarea id="md" style="min-height:260px;font-family:monospace;font-size:13px">${esc(matText(DEMO))}</textarea>
   <div class="btns"><button id="mreset">Palauta oletukset</button><button class="pri" id="mok">Tallenna</button></div>
@@ -662,10 +747,10 @@ function settings(){
   const api=pinPad('Syötä nykyinen PIN',async(v,a)=>{if(await pinHash(v,localStorage.getItem('pinSalt'))===localStorage.getItem('pinHash')){['pinHash','pinSalt','pinLen'].forEach(k=>localStorage.removeItem(k));a.el.remove();toast('PIN-lukko poistettu')}else{a.msg('Väärä PIN');a.reset()}},'<button class="lnk" id="pcancel">Peruuta</button>');
   api.el.querySelector('#pcancel').onclick=()=>api.el.remove()};
  s.querySelector('#mok').onclick=()=>{const a=parseMat(s.querySelector('#mt').value),d=parseMat(s.querySelector('#md').value);
-  if(!a.length||!d.length)return toast('Lista on tyhjä');MATERIALS=a;saveMaterials(a);DEMO=d;localStorage.setItem('demoMaterials2',JSON.stringify(d));s.remove();toast('Tallennettu')};
- s.querySelector('#mreset').onclick=()=>{localStorage.removeItem('materials2');localStorage.removeItem('demoMaterials2');MATERIALS=DEFAULT_MATERIALS;DEMO=DEFAULT_DEMO;s.remove();toast('Oletukset palautettu')};
+  if(!a.length||!d.length)return toast('Lista on tyhjä');MATERIALS=a;saveMaterials(a);DEMO=d;CHECK=s.querySelector('#mck').value;localStorage.setItem('checklist',CHECK);localStorage.setItem('demoMaterials2',JSON.stringify(d));s.remove();toast('Tallennettu')};
+ s.querySelector('#mreset').onclick=()=>{localStorage.removeItem('materials2');localStorage.removeItem('demoMaterials2');localStorage.removeItem('checklist');CHECK=DEFAULT_CHECK;MATERIALS=DEFAULT_MATERIALS;DEMO=DEFAULT_DEMO;s.remove();toast('Oletukset palautettu')};
  if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(async e=>{const per=navigator.storage.persisted?await navigator.storage.persisted():false;
-  s.querySelector('#stor').innerHTML=`Tallennustilaa käytössä ${(e.usage/1048576).toFixed(1)} Mt / ${(e.quota/1073741824).toFixed(1)} Gt.<br>Pysyvä tallennus: ${per?'kyllä':'ei (vie ZIP-varmuuskopio säännöllisesti)'}<br>Versio 0.5`});
+  s.querySelector('#stor').innerHTML=`Tallennustilaa käytössä ${(e.usage/1048576).toFixed(1)} Mt / ${(e.quota/1073741824).toFixed(1)} Gt.<br>Pysyvä tallennus: ${per?'kyllä':'ei (vie ZIP-varmuuskopio säännöllisesti)'}<br>Versio 0.6.1`});
 }
 
 /* ====== PIN-lukko (estää avaamisen, ei salaa tallennettuja tietoja) ====== */
